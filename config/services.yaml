@@ -1,5 +1,9 @@
 # yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 
+parameters:
+    # Base SQLite si GW2_DATABASE_PATH est vide. En prod : un volume privé, sauvegardé.
+    gw2.database_default_path: '%kernel.project_dir%/var/data/gw2.sqlite'
+
 services:
     _defaults:
         autowire: true
@@ -18,3 +22,7 @@ services:
     App\Catalog\Catalog:
         factory: ['@App\Catalog\CatalogLoader', 'load']
         arguments: ['%kernel.project_dir%/data/recipes.yaml']
+
+when@test:
+    parameters:
+        gw2.database_default_path: '%kernel.cache_dir%/gw2.sqlite'

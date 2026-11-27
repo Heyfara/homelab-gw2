@@ -7,7 +7,15 @@ framework:
     http_client:
         default_options:
             timeout: 10
+        scoped_clients:
+            # API officielle GW2 : Gw2Api le reçoit sous le nom $gw2Client.
+            gw2.client:
+                base_uri: 'https://api.guildwars2.com'
+                headers:
+                    Accept: 'application/json'
 
 when@test:
     framework:
         test: true
+        http_client:
+            mock_response_factory: App\Tests\Http\NoNetwork
