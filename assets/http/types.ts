@@ -107,3 +107,13 @@ export type OptionsComparison = {
   recommended: number
   options: Option[]
 }
+
+/** Reflète SettingsPresenter::present() (GET/PUT /api/profiles/{slug}/settings). */
+export type Settings = {
+  stoneValue: number
+  crystalValue: number
+  priceMode: PriceMode
+  /** La clé elle-même n'est jamais renvoyée. */
+  apiKey: { account: string; permissions: string[]; missing: string[]; updatedAt: string } | null
+  requiredPermissions: string[]
+}

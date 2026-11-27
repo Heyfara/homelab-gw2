@@ -7,6 +7,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 /** Client de l'API officielle https://api.guildwars2.com (endpoints publics). */
 final readonly class Gw2Api
 {
+    /** Droits de clé nécessaires (docs/spec.md § 3). */
+    public const array REQUIRED_PERMISSIONS = ['account', 'inventories', 'characters', 'wallet', 'tradingpost'];
+
     /** Nombre maximal d'ids par requête accepté par l'API. */
     private const int PAGE = 200;
 
@@ -56,18 +59,50 @@ final readonly class Gw2Api
     }
 
     /**
+     * Compte et droits d'une clé (écran Réglages).
+     *
+     * @return array{account: string, permissions: list<string>}
+     */
+    public function tokenInfo(#[\SensitiveParameter] string $key): array
+    {
+        $token = $this->get('/v2/tokeninfo', [], $key);
+        $account = $this->get('/v2/account', [], $key);
+
+        return ['account' => (string) $account['name'], 'permissions' => array_values(array_map('strval', $token['permissions'] ?? []))];
+    }
+
+    /**
+     * Requête authentifiée par la clé d'un profil (stock, portefeuille…).
+     *
      * @param array<string, string> $query
      *
      * @return array<mixed>
      */
-    private function get(string $path, array $query): array
+    public function authenticated(string $path, #[\SensitiveParameter] string $key, array $query = []): array
     {
-        $response = $this->gw2Client->request('GET', $path, ['query' => $query]);
+        return $this->get($path, $query, $key);
+    }
+
+    /**
+     * @param array<string, string> $query
+     *
+     * @return array<mixed>
+     */
+    private function get(string $path, array $query, #[\SensitiveParameter] ?string $key = null): array
+    {
+        $options = ['query' => $query];
+        if (null !== $key) {
+            $options['auth_bearer'] = $key;
+        }
+        $response = $this->gw2Client->request('GET', $path, $options);
         $status = $response->getStatusCode();
         $data = $response->toArray(false);
         // 206 : une partie des ids est invalide ; 404 « all ids provided are invalid » : aucun.
         if (404 === $status && 'all ids provided are invalid' === ($data['text'] ?? null)) {
             return [];
+        }
+        if (null !== $key && \in_array($status, [401, 403], true)) {
+            throw new InvalidApiKeyException(\sprintf('Clé GW2 refusée : %s', \is_string($data['text'] ?? null) ? $data['text'] : 'HTTP '.$status));
         }
         if ($status >= 400) {
             throw new \RuntimeException(\sprintf('API GW2 %s : HTTP %d, %s', $path, $status, \is_string($data['text'] ?? null) ? $data['text'] : 'sans détail'));

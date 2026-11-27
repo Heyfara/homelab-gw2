@@ -92,4 +92,20 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Os long' })).toBeTruthy()
     expect(screen.getByRole('article', { name: /Promouvoir/ })).toBeTruthy()
   })
+
+  it('ouvre les réglages du profil', async () => {
+    window.history.replaceState(null, '', '/alice')
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input) === '/api/profiles') return Response.json(profiles)
+      if (String(input) === '/api/profiles/alice/settings')
+        return Response.json({ stoneValue: 0, crystalValue: 0, priceMode: 'instant', apiKey: null, requiredPermissions: ['account'] })
+      return new Response(null, { status: 404 })
+    })
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Réglages' }))
+
+    expect(window.location.pathname).toBe('/alice/reglages')
+    expect(await screen.findByRole('heading', { name: 'Clé GW2' })).toBeTruthy()
+  })
 })

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import type { Profile } from '../http/types'
 
-export type Tab = 'stock' | 'rendements'
+export type Tab = 'stock' | 'rendements' | 'reglages'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'stock', label: 'Mon stock' },
   { id: 'rendements', label: 'Rendements' },
+  { id: 'reglages', label: 'Réglages' },
 ]
 
 /** En-tête commun aux écrans d'un profil : titre, onglets, changement de profil. */

@@ -6,6 +6,7 @@ import { Shell } from './layout/Shell'
 import { MaterialPage } from './pages/MaterialPage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipesPage } from './pages/RecipesPage'
+import { SettingsPage } from './pages/SettingsPage'
 
 const STORAGE_KEY = 'gw2.profile'
 
@@ -28,7 +29,7 @@ const remembered = {
   },
 }
 
-/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements(/:recette), /:profil/materiau/:id (options). */
+/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements(/:recette), /:profil/materiau/:id (options), /:profil/reglages. */
 export function App() {
   const [path, navigate] = usePath()
   const { profiles, error } = useProfiles()
@@ -71,7 +72,7 @@ export function App() {
     )
   }
 
-  const tab = page === 'rendements' ? 'rendements' : 'stock'
+  const tab = page === 'rendements' ? 'rendements' : page === 'reglages' ? 'reglages' : 'stock'
   const materialId = page === 'materiau' && recipeId && /^\d+$/.test(recipeId) ? Number(recipeId) : null
   const base = `/${profile.slug}/rendements`
 
@@ -79,6 +80,7 @@ export function App() {
     <Shell profile={profile} tab={tab} onNavigate={navigate} onChangeProfile={toPicker}>
       {tab === 'stock' && materialId && <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} />}
       {tab === 'stock' && !materialId && <p>Rien à afficher pour l’instant.</p>}
+      {tab === 'reglages' && <SettingsPage slug={profile.slug} />}
       {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}
       {tab === 'rendements' && recipeId && <RecipeDetailPage
           key={recipeId}

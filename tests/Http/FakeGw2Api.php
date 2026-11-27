@@ -14,8 +14,27 @@ final class FakeGw2Api
 {
     public static bool $down = false;
 
-    public function __invoke(string $method, string $url): MockResponse
+    /** Clés fictives acceptées : droits de chacune. */
+    public const array KEYS = [
+        'cle-complete' => ['account', 'inventories', 'characters', 'wallet', 'tradingpost', 'unlocks'],
+        'cle-partielle' => ['account', 'wallet', 'tradingpost'],
+    ];
+
+    /** @param array<string, mixed> $options */
+    public function __invoke(string $method, string $url, array $options = []): MockResponse
     {
+        $path = (string) parse_url($url, \PHP_URL_PATH);
+        if (\in_array($path, ['/v2/tokeninfo', '/v2/account'], true)) {
+            $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));
+            if (!isset(self::KEYS[$key])) {
+                return new JsonMockResponse(['text' => 'Invalid access token'], ['http_code' => 401]);
+            }
+
+            return new JsonMockResponse('/v2/tokeninfo' === $path
+                ? ['id' => 'x', 'name' => 'gw2.home', 'permissions' => self::KEYS[$key]]
+                : ['id' => 'x', 'name' => 'Alice.1234']);
+        }
+
         if (str_starts_with($url, 'https://api.guildwars2.com/v2/commerce/listings?')) {
             if (self::$down) {
                 return new JsonMockResponse(['text' => 'API not active'], ['http_code' => 503]);

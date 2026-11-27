@@ -3,6 +3,7 @@
 namespace App\Tests\Gw2;
 
 use App\Gw2\Gw2Api;
+use App\Gw2\InvalidApiKeyException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
@@ -39,5 +40,31 @@ final class Gw2ApiTest extends TestCase
         $this->expectExceptionMessage('API not active');
 
         (new Gw2Api($client))->items([1], 'fr');
+    }
+
+    public function testVerifieUneCle(): void
+    {
+        $seen = [];
+        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$seen): JsonMockResponse {
+            $seen[] = [parse_url($url, \PHP_URL_PATH), $options['normalized_headers']['authorization'][0] ?? null];
+
+            return str_ends_with((string) parse_url($url, \PHP_URL_PATH), '/tokeninfo')
+                ? new JsonMockResponse(['id' => 'x', 'name' => 'gw2.home', 'permissions' => ['account', 'wallet']])
+                : new JsonMockResponse(['id' => 'abc', 'name' => 'Alice.1234']);
+        }, 'https://api.guildwars2.com');
+
+        $info = (new Gw2Api($client))->tokenInfo('CLE');
+
+        self::assertSame(['account' => 'Alice.1234', 'permissions' => ['account', 'wallet']], $info);
+        self::assertSame([['/v2/tokeninfo', 'Authorization: Bearer CLE'], ['/v2/account', 'Authorization: Bearer CLE']], $seen);
+    }
+
+    public function testCleRefusee(): void
+    {
+        $client = new MockHttpClient(new JsonMockResponse(['text' => 'Invalid access token'], ['http_code' => 401]), 'https://api.guildwars2.com');
+
+        $this->expectException(InvalidApiKeyException::class);
+
+        (new Gw2Api($client))->tokenInfo('MAUVAISE');
     }
 }
