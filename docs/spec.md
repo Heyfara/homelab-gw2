@@ -50,7 +50,8 @@ La réponse s'appuie sur mon stock réel, les prix actuels du comptoir (taxes d�
 À retenir :
 - **La médiane est nettement plus basse que la moyenne.** Sur une seule promotion, on obtient le plus souvent *moins* que la moyenne. Ce n'est qu'en cumulant beaucoup de promotions que le total se rapproche de la moyenne. L'appli doit le montrer, pas seulement afficher la moyenne.
 - Le « (xN) » du wiki est le minimum garanti.
-- Pas de mesure pour les fins T2→T3 et T4→T5 ; le palier des matériaux de base est souvent mal saisi. On regroupe donc par **catégorie** (base/raffiné ou fin) et par **groupe de paliers** (T1–T4, T5), comme le wiki.
+- Pas de mesure pour les fins T2→T3 et T4→T5 ; le palier des matériaux de base est souvent mal saisi. On regroupe donc les recettes par **groupe de rendement** : quantité de départ (250 ou 50) × minimum garanti (décidé le 2026-11-27). Le minimum distingue déjà les paliers (base 40 puis 10 au T5, fins 7 puis 5) et isole les cas à part. La poussière, classée « fin » mais promue par 250 avec un minimum de 40, suit les matériaux de base.
+- Groupes du catalogue : 250×40 (base, raffinés et poussière T1–T4 : données Silveress), 50×7 (fins T1–T4 : Silveress), 50×5 (fins T5 : Silveress), et sans mesure : 250×10 (base et raffinés T5), 250×6 (poussière T5), 250×20 (minerai de fer → platine), 50×6 (grandes écailles et fioles de sang puissant).
 - Une vingtaine de réponses du CSV Common sont sous 40 (saisie de T5 ou erreur) : elles seront écartées ou rangées en T5 à l'import, après vérification ligne par ligne.
 - Les CSV sont versionnés anonymisés : pseudos et commentaires libres vidés (dépôt public). Le CSV Common contient un second bloc à droite (colonnes 23 à 32, ~100 réponses « Green Wood Plank » du 05-06/07/2014), à lire aussi à l'import.
 
@@ -79,10 +80,12 @@ Les deux modes sont affichés côte à côte.
 - **Ce que je possède** vaut ce que j'en tirerais en le vendant (coût d'opportunité), pas zéro.
 - **Ce qui me manque** coûte son prix d'achat.
 - **Pierres philosophales :** valeur réglable par profil, 0 par défaut (éclats quasi gratuits). L'appli affiche le nombre de pierres nécessaires et le compare aux éclats du portefeuille (1 éclat = 10 pierres).
+- **Cristaux mystiques** (promotions de poussière, liés au compte comme les pierres) : même traitement, valeur réglable par profil, 0 par défaut, nombre nécessaire affiché (décidé le 2026-11-27).
 
 ### Rendement
 
-Pour une recette, on prend les observations de la recette elle-même si elle en a au moins 30, sinon celles de son groupe (catégorie × groupe de paliers).
+Pour une recette, on prend les observations de la recette elle-même si elle en a au moins 30, sinon celles de son groupe de rendement (quantité de départ × minimum garanti, voir § 3).
+**Groupe sans mesure** (ex. minerai de fer → platine) : l'estimation est le minimum garanti (p10 = médiane = p90 = minimum), et l'appli signale qu'elle ne s'appuie sur aucune mesure. Nos propres saisies prennent le relais dès qu'il y en a (décidé le 2026-11-27).
 Pour `k` promotions, l'appli **simule** 5 000 tirages de `k` rendements dans ces observations et en tire le total : p10, médiane, p90 et minimum garanti (`k × min`). C'est simple, et ça montre que le hasard compte moins quand on fait beaucoup de promotions.
 
 ### Options comparées pour un matériau en stock
@@ -110,7 +113,7 @@ Les prix étant figés à la saisie, le profit d'une promotion ne bouge plus qua
 2. **Détail d'un matériau** : quantité modifiable, nombre de promotions modifiable, les 3 options détaillées, mode immédiat/patient, liste d'achats, graphique de la distribution simulée, nombre de mesures derrière l'estimation.
 3. **Toutes les recettes** : la même chose sans stock (comme gw2lunchbox), pour repérer des promotions rentables même avec des achats.
 4. **Saisir un résultat** : recette, nombre de promotions, quantité totale obtenue. Accessible depuis le détail (préremplie) et depuis un bouton général. Liste de mes saisies, modifiables et supprimables.
-5. **Réglages** (par profil) : clé GW2 (vérifiée, droits manquants signalés), valeur des pierres philosophales, mode de prix par défaut.
+5. **Réglages** (par profil) : clé GW2 (vérifiée, droits manquants signalés), valeur des pierres philosophales et des cristaux mystiques, mode de prix par défaut.
 
 Interface en français, noms d'objets en français (API `lang=fr`), icônes de l'API.
 
@@ -132,7 +135,7 @@ observation_prices (observation_id, item_id, role,   -- role : input | output
 sales              (id INTEGER PK  -- id de transaction GW2
                     profile, item_id, quantity, price,  -- prix unitaire brut, en cuivres
                     created, purchased)                 -- dates GW2 (mise en vente, vente)
-profiles_settings  (profile PK, api_key_encrypted, stone_value, price_mode)
+profiles_settings  (profile PK, api_key_encrypted, stone_value, crystal_value, price_mode)
 ```
 
 - Les recettes sont décrites dans un fichier versionné (`data/recipes.yaml` : 16 familles, 101 matériaux, 84 recettes, ids GW2 compris) et importées par une commande. Le dépôt reste la référence, relue en PR ; le chargeur refuse toute incohérence (objet inconnu, id en double, produit absent des ingrédients…). Identifiant d'une recette : `<départ>-to-<produit>` (ex. `iron-ore-to-platinum-ore`). Palier d'une recette = palier du produit − 1 (le fer sert aux paliers 2 et 3).
@@ -177,6 +180,8 @@ Grâce à `observations` + `observation_prices`, sans changer le schéma :
 ## 11. Décisions
 
 - Recommandation sur la médiane.
+- Rendements regroupés par quantité de départ × minimum garanti ; groupe sans mesure = minimum garanti seul, signalé.
+- Cristaux mystiques valorisés comme les pierres (réglable, 0 par défaut).
 - Taxes : 5 % + 10 % sur toute vente, achat sans taxe ; chaque frais arrondi au plus proche (demi vers le haut), minimum 1 c.
 - Observations multi-promotions : moyenne et profit réel seulement.
 - Poussière comme ingrédient : prix du marché, pas d'optimisation croisée entre familles en v1.

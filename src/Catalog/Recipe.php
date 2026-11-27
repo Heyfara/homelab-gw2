@@ -24,6 +24,15 @@ final readonly class Recipe
     ) {
     }
 
+    /**
+     * Groupe de rendement (docs/spec.md § 3) : les recettes d'un même groupe
+     * partagent leurs mesures. Ex. « 250x40 », « 50x7 ».
+     */
+    public function yieldGroup(): string
+    {
+        return $this->inputQuantity.'x'.$this->minimum;
+    }
+
     /** @return array<int, int> quantité par id d'objet */
     public function quantities(): array
     {

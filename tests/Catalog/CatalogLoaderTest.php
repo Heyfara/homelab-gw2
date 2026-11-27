@@ -117,4 +117,21 @@ final class CatalogLoaderTest extends TestCase
         self::assertSame(5, $bone->minimum);
         self::assertSame([24341 => 50, 24358 => 1, 24277 => 5, 20796 => 5], $bone->quantities());
     }
+
+    public function testGroupesDeRendementDuFichier(): void
+    {
+        $catalog = (new CatalogLoader())->load(\dirname(__DIR__, 2).'/data/recipes.yaml');
+
+        $groups = [];
+        foreach ($catalog->recipes() as $recipe) {
+            $groups[$recipe->yieldGroup()][] = $recipe->id;
+        }
+        $counts = array_map(count(...), $groups);
+        ksort($counts);
+
+        // docs/spec.md § 3 : quantité de départ × minimum garanti.
+        self::assertSame(['250x10' => 8, '250x20' => 1, '250x40' => 39, '250x6' => 1, '50x5' => 7, '50x6' => 2, '50x7' => 26], $counts);
+        self::assertSame(['iron-ore-to-platinum-ore'], $groups['250x20']);
+        self::assertSame(['large-scale', 'vial-of-potent-blood'], array_map(static fn (string $id): string => explode('-to-', $id)[1], $groups['50x6']));
+    }
 }
