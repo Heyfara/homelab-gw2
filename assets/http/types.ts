@@ -120,3 +120,32 @@ export type Settings = {
   apiKey: { account: string; permissions: string[]; missing: string[]; updatedAt: string } | null
   requiredPermissions: string[]
 }
+
+/** Une ligne de « Mon stock » (StockOverview::build). */
+export type StockMaterial = {
+  item: Item
+  quantity: number
+  /** Quantité par source : materials, bank, shared, characters, delivery. */
+  sources: Record<string, number>
+  sellValue: number
+  best: {
+    kind: Option['kind']
+    recipes: string[]
+    outputs: Item[]
+    promotions: number
+    value: number
+    gain: number
+    riskierThanSelling: boolean
+  }
+}
+
+/** GET /api/profiles/{slug}/stock */
+export type StockOverview = {
+  hasKey: boolean
+  fetchedAt: string | null
+  /** Sources non lues faute de droit sur la clé. */
+  skipped: string[]
+  spiritShards: number | null
+  materials: StockMaterial[]
+  bound: { item: Item; quantity: number }[]
+}

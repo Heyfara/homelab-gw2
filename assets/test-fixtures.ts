@@ -1,4 +1,4 @@
-import type { Distribution, OptionsComparison, Prices, Recipe } from './http/types'
+import type { Distribution, OptionsComparison, Prices, Recipe, StockOverview } from './http/types'
 
 const item = (id: number, name: string, tier: number | null) => ({ id, name, icon: `https://render/${id}.png`, tier })
 
@@ -125,4 +125,25 @@ export const boneChipOptions: OptionsComparison = {
       secondPromotions: { p10: 3, median: 3, p90: 4 }, purchases: [], bound: [], unfilled: 12, riskierThanSelling: true,
     },
   ],
+}
+
+const icon = (id: number, name: string, tier: number | null) => ({ id, name, icon: null, tier })
+
+/** Réponse de /api/profiles/{slug}/stock. */
+export const stockOverview: StockOverview = {
+  hasKey: true,
+  fetchedAt: '2026-11-27T19:00:00+00:00',
+  skipped: ['characters'],
+  spiritShards: 120,
+  materials: [
+    {
+      item: icon(24341, 'Os long', 5), quantity: 1000, sources: { materials: 1000 }, sellValue: 28000,
+      best: { kind: 'promote', recipes: ['large-bone-to-ancient-bone'], outputs: [icon(24358, 'Os ancien', 6)], promotions: 20, value: 44389, gain: 16389, riskierThanSelling: false },
+    },
+    {
+      item: icon(19718, 'Chute de jute', 1), quantity: 2500, sources: { materials: 2500 }, sellValue: 7500,
+      best: { kind: 'sell', recipes: [], outputs: [], promotions: 0, value: 7500, gain: 0, riskierThanSelling: false },
+    },
+  ],
+  bound: [{ item: icon(20796, 'Pierre philosophale', null), quantity: 3 }],
 }

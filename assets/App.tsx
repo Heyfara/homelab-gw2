@@ -7,6 +7,7 @@ import { MaterialPage } from './pages/MaterialPage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipesPage } from './pages/RecipesPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { StockPage } from './pages/StockPage'
 
 const STORAGE_KEY = 'gw2.profile'
 
@@ -85,7 +86,13 @@ export function App() {
   return (
     <Shell profile={profile} tab={tab} onNavigate={navigate} onChangeProfile={toPicker}>
       {tab === 'stock' && materialId && <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} initialQuantity={initialQuantity()} />}
-      {tab === 'stock' && !materialId && <p>Rien à afficher pour l’instant.</p>}
+      {tab === 'stock' && !materialId && (
+        <StockPage
+          slug={profile.slug}
+          onOpen={(itemId, quantity) => navigate(`/${profile.slug}/materiau/${itemId}?quantite=${quantity}`)}
+          onSettings={() => navigate(`/${profile.slug}/reglages`)}
+        />
+      )}
       {tab === 'reglages' && <SettingsPage slug={profile.slug} />}
       {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}
       {tab === 'rendements' && recipeId && <RecipeDetailPage
