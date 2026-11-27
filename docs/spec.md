@@ -46,14 +46,18 @@ La réponse s'appuie sur mon stock réel, les prix actuels du comptoir (taxes d�
 | Fin T3→T4 | 48 | 8 | 10 | 15 | 31 | 37 | 18,7 |
 | Fin T5→T6 | 60 | 5 | — | — | — | 11 | 6,8 |
 | Base/raffiné T1→T5 | 612 | 40 | 49 | 75 | 138 | 200 | 86,6 |
+| Base/raffiné T5→T6 | 17 | 10 | 10 | 18 | 24 | 35 | 18,8 |
+
+Après import, par groupe de rendement (`app:silveress:import`, 827 réponses) : 250×40 = 612, 250×10 = 17, 50×7 = 138 (médiane 15,5), 50×5 = 60 (médiane 6).
 
 À retenir :
 - **La médiane est nettement plus basse que la moyenne.** Sur une seule promotion, on obtient le plus souvent *moins* que la moyenne. Ce n'est qu'en cumulant beaucoup de promotions que le total se rapproche de la moyenne. L'appli doit le montrer, pas seulement afficher la moyenne.
 - Le « (xN) » du wiki est le minimum garanti.
 - Pas de mesure pour les fins T2→T3 et T4→T5 ; le palier des matériaux de base est souvent mal saisi. On regroupe donc les recettes par **groupe de rendement** : quantité de départ (250 ou 50) × minimum garanti (décidé le 2026-11-27). Le minimum distingue déjà les paliers (base 40 puis 10 au T5, fins 7 puis 5) et isole les cas à part. La poussière, classée « fin » mais promue par 250 avec un minimum de 40, suit les matériaux de base.
-- Groupes du catalogue : 250×40 (base, raffinés et poussière T1–T4 : données Silveress), 50×7 (fins T1–T4 : Silveress), 50×5 (fins T5 : Silveress), et sans mesure : 250×10 (base et raffinés T5), 250×6 (poussière T5), 250×20 (minerai de fer → platine), 50×6 (grandes écailles et fioles de sang puissant).
-- Une vingtaine de réponses du CSV Common sont sous 40 (saisie de T5 ou erreur) : elles seront écartées ou rangées en T5 à l'import, après vérification ligne par ligne.
-- Les CSV sont versionnés anonymisés : pseudos et commentaires libres vidés (dépôt public). Le CSV Common contient un second bloc à droite (colonnes 23 à 32, ~100 réponses « Green Wood Plank » du 05-06/07/2014), à lire aussi à l'import.
+- Groupes du catalogue : 250×40 (base, raffinés et poussière T1–T4 : données Silveress), 50×7 (fins T1–T4 : Silveress), 50×5 (fins T5 : Silveress), 250×10 (base et raffinés T5 : 17 réponses Silveress seulement), et sans mesure : 250×6 (poussière T5), 250×20 (minerai de fer → platine), 50×6 (grandes écailles et fioles de sang puissant).
+- CSV Common : deux formulaires côte à côte. Bloc A (colonnes 0 à 9, palier en 12 ; les premières réponses sans palier sont du T1, libellés « Jude Scrap », « Green Wood Plank »…) et bloc B (colonnes 12 à 21) : les 17 réponses T5→T6, qui expliquaient les « réponses sous 40 ». Les colonnes 23 et suivantes ne sont pas des rendements (toutes à « 1 ») : ignorées.
+- Réponses écartées à l'import, par règle : quantité non entière (« 82.25 », ligne 459) et quantité sous le minimum garanti (« 4 » en T4→T5, ligne 482). « Leather Strap » (22 réponses, libellé du premier formulaire) est rangé en sections de cuir T1→T2.
+- Les CSV sont versionnés anonymisés : pseudos et commentaires libres vidés (dépôt public).
 
 ## 4. Calcul
 
@@ -137,6 +141,8 @@ sales              (id INTEGER PK  -- id de transaction GW2
                     created, purchased)                 -- dates GW2 (mise en vente, vente)
 profiles_settings  (profile PK, api_key_encrypted, stone_value, crystal_value, price_mode)
 ```
+
+Schéma exact : `migrations/0001_init.sql` (colonnes ajoutées par rapport au schéma ci-dessus : `items.bound`, `recipes.input_item_id/input_quantity/minimum/yield_group`, `recipe_ingredients.position`, `observations.source_ref/crystal_value`).
 
 - Les recettes sont décrites dans un fichier versionné (`data/recipes.yaml` : 16 familles, 101 matériaux, 84 recettes, ids GW2 compris) et importées par une commande. Le dépôt reste la référence, relue en PR ; le chargeur refuse toute incohérence (objet inconnu, id en double, produit absent des ingrédients…). Identifiant d'une recette : `<départ>-to-<produit>` (ex. `iron-ore-to-platinum-ore`). Palier d'une recette = palier du produit − 1 (le fer sert aux paliers 2 et 3).
 - Les observations de Silveress sont importées une fois depuis les CSV par une commande ; les CSV restent dans le dépôt pour pouvoir rejouer l'import.

@@ -3,7 +3,7 @@ DC = docker compose
 PHP = $(DC) run --rm -T gw2
 NODE = $(DC) run --rm -T --no-deps node
 
-.PHONY: help install up down test test-php test-front lint build sh
+.PHONY: help install up down db test test-php test-front lint build sh
 
 help: ## Liste des commandes
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -18,6 +18,11 @@ up: ## Lance le dev : front sur http://localhost:5174, API via nginx sur :8081
 
 down: ## Arrête le dev
 	$(DC) down
+
+db: ## Crée la base de dev et y importe catalogue (API GW2) et sondage Silveress
+	$(PHP) bin/console app:db:migrate
+	$(PHP) bin/console app:catalog:import
+	$(PHP) bin/console app:silveress:import
 
 test: test-php test-front ## Tous les tests
 
