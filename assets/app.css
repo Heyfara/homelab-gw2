@@ -13,3 +13,14 @@
     cursor: pointer;
   }
 }
+
+/* Histogramme des rendements : série unique, validée (skill dataviz) en clair
+   sur #ffffff et en sombre sur slate-900. */
+@theme {
+  --color-yield: #0284c7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-yield: #0ea5e9;
+  }
+}

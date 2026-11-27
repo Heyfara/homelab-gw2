@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 
+import { woolRecipe } from './test-fixtures'
+
 const profiles = [
   { slug: 'alice', name: 'Alice' },
   { slug: 'bob', name: 'Bob' },
@@ -11,6 +13,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/')
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     if (String(input) === '/api/profiles') return Response.json(profiles)
+    if (String(input) === '/api/recipes') return Response.json([woolRecipe])
     return new Response(null, { status: 404 })
   })
 })
@@ -50,5 +53,29 @@ describe('App', () => {
     expect(await screen.findByText(/Profil inconnu/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Choisir un profil/ }))
     expect(window.location.pathname).toBe('/')
+  })
+
+  it('passe de « Mon stock » aux rendements puis au détail d’une recette', async () => {
+    window.history.replaceState(null, '', '/alice')
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Rendements' }))
+    expect(window.location.pathname).toBe('/alice/rendements')
+
+    fireEvent.click(await screen.findByRole('link', { name: /Chute de laine/ }))
+    expect(window.location.pathname).toBe('/alice/rendements/jute-scrap-to-wool-scrap')
+  })
+
+  it('ouvre directement une adresse de recette', async () => {
+    window.history.replaceState(null, '', '/alice/rendements/jute-scrap-to-wool-scrap')
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input) === '/api/profiles') return Response.json(profiles)
+      if (String(input).startsWith('/api/recipes/jute-scrap-to-wool-scrap')) return Response.json({ recipe: woolRecipe, distribution: { ...woolRecipe.yield, promotions: 1, histogram: [] } })
+      return new Response(null, { status: 404 })
+    })
+
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Chute de jute → Chute de laine' })).toBeTruthy()
   })
 })

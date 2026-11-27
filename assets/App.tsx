@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { usePath } from './hooks/usePath'
 import { useProfiles } from './hooks/useProfiles'
-import { ProfilePage } from './layout/ProfilePage'
 import { ProfilePicker } from './layout/ProfilePicker'
+import { Shell } from './layout/Shell'
+import { RecipeDetailPage } from './pages/RecipeDetailPage'
+import { RecipesPage } from './pages/RecipesPage'
 
 const STORAGE_KEY = 'gw2.profile'
 
@@ -25,11 +27,11 @@ const remembered = {
   },
 }
 
-/** Écrans : / (choix du profil) et /:profil (son stock). */
+/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements et /:profil/rendements/:recette. */
 export function App() {
   const [path, navigate] = usePath()
   const { profiles, error } = useProfiles()
-  const [slug = null] = path.split('/').filter(Boolean)
+  const [slug = null, page = null, recipeId = null] = path.split('/').filter(Boolean)
 
   useEffect(() => {
     const last = remembered.get()
@@ -68,5 +70,14 @@ export function App() {
     )
   }
 
-  return <ProfilePage profile={profile} onChangeProfile={toPicker} />
+  const tab = page === 'rendements' ? 'rendements' : 'stock'
+  const base = `/${profile.slug}/rendements`
+
+  return (
+    <Shell profile={profile} tab={tab} onNavigate={navigate} onChangeProfile={toPicker}>
+      {tab === 'stock' && <p>Rien à afficher pour l’instant.</p>}
+      {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}
+      {tab === 'rendements' && recipeId && <RecipeDetailPage key={recipeId} id={recipeId} onBack={() => navigate(base)} />}
+    </Shell>
+  )
 }

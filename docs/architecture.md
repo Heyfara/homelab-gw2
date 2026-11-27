@@ -12,6 +12,27 @@
 exposés par `GET /api/profiles`. Pas de mot de passe, comme homelab-dashboard.
 Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 
+## Modules PHP
+
+- `Catalog` : `data/recipes.yaml` → `Catalog` (objets, recettes) ; `CatalogImporter` le recopie en base avec les noms français.
+- `Storage` : `Database` (PDO SQLite), `Migrator` (`migrations/*.sql`).
+- `Gw2` : client de l'API officielle (`gw2.client`, `https://api.guildwars2.com`).
+- `Silveress` : lecture et import du sondage de 2014.
+- `Promotion` : `YieldRepository` (choix des mesures : recette ≥ 30, sinon groupe, sinon minimum), `Simulator` (5 000 tirages, graine dérivée de la recette et de k : résultats stables d'un affichage à l'autre), `RecipePresenter` (JSON).
+- `Market` : `Fees` (taxes du comptoir).
+
+## API
+
+| Route | Rôle |
+|---|---|
+| `GET /api/profiles` | profils |
+| `GET /api/recipes` | recettes + rendement d'une promotion |
+| `GET /api/recipes/{id}?promotions=k` | recette + distribution du total pour k promotions (1 à 1000) |
+
+## Commandes
+
+`app:db:migrate`, `app:catalog:import` (appelle l'API GW2), `app:silveress:import`. En dev : `make db` les enchaîne.
+
 ## Dépendances
 
 | Paquet | Pourquoi |
