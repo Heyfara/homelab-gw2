@@ -50,14 +50,14 @@ final class Valuation
      *
      * @param array<int, int> $holdings
      *
-     * @return array{cost: int, purchase: ?Purchase, bound: ?Purchase, unfilled: int}
+     * @return array{cost: int, purchase: ?Purchase, bound: ?Purchase, owned: ?Purchase, unfilled: int} owned : pris dans le stock, à sa valeur de vente
      */
     public function consume(int $itemId, int $quantity, array &$holdings): array
     {
         if ($this->catalog->item($itemId)->bound) {
             $unit = self::CRYSTAL === $itemId ? $this->settings->crystalValue : (self::STONE === $itemId ? $this->settings->stoneValue : 0);
 
-            return ['cost' => $unit * $quantity, 'purchase' => null, 'bound' => new Purchase($itemId, $quantity, $unit * $quantity), 'unfilled' => 0];
+            return ['cost' => $unit * $quantity, 'purchase' => null, 'bound' => new Purchase($itemId, $quantity, $unit * $quantity), 'owned' => null, 'unfilled' => 0];
         }
 
         $owned = min($holdings[$itemId] ?? 0, $quantity);
@@ -74,6 +74,12 @@ final class Valuation
             $purchase = new Purchase($itemId, $missing, $paid);
         }
 
-        return ['cost' => $opportunity + ($purchase?->cost ?? 0), 'purchase' => $purchase, 'bound' => null, 'unfilled' => $unfilled];
+        return [
+            'cost' => $opportunity + ($purchase?->cost ?? 0),
+            'purchase' => $purchase,
+            'bound' => null,
+            'owned' => $owned > 0 ? new Purchase($itemId, $owned, $opportunity) : null,
+            'unfilled' => $unfilled,
+        ];
     }
 }

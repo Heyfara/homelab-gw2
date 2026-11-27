@@ -93,6 +93,8 @@ export type Option = {
   purchases: Purchase[]
   /** Pierres et cristaux (cost = valeur réglée dans le profil). */
   bound: Purchase[]
+  /** Autres ingrédients pris dans le stock (cost = ce qu'ils rapporteraient vendus). */
+  fromStock: Purchase[]
   unfilled: number
   riskierThanSelling: boolean
   /** Exemplaires du matériau de départ utilisés (promotions × quantité de départ ; vendre : tous). */

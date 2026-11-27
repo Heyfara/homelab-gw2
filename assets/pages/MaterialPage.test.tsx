@@ -29,6 +29,12 @@ describe('MaterialPage', () => {
     expect(within(recommended).getByRole('heading').textContent).toBe('Promouvoir en Os ancien')
     expect(within(recommended).getByText(/^20 promotions · utilise 1\s000 · donne ~408$/)).toBeTruthy()
     expect(recommended.textContent).toContain('100 × Os ancien')
+    const stock = within(recommended).getByRole('list', { name: /^Pris dans ton stock/ })
+    expect(within(stock).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      '20 × Os ancien3 or 72 a 20 c',
+      '100 × Tas de poussière cristalline8 or 67 a',
+      'Total12 or 39 a 20 c',
+    ])
     expect(recommended.textContent).toContain('500 × Pierre philosophale')
     expect(screen.getByRole('article', { name: /Vendre/ }).textContent).toContain('13 or 67 a 9 c')
     expect(screen.getByRole('img', { name: /Comparaison des options/ })).toBeTruthy()

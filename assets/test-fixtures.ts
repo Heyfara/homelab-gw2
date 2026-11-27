@@ -95,7 +95,7 @@ export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantit
     {
       kind: 'sell', recipes: [], promotions: 0, available: true, unavailableReason: null,
       value: { p10: 136709, median: 136709, p90: 136709 }, gain: { p10: 0, median: 0, p90: 0 },
-      secondPromotions: null, purchases: [], bound: [], unfilled: 0, riskierThanSelling: false, inputUsed: quantity, outputQuantity: null,
+      secondPromotions: null, purchases: [], bound: [], fromStock: [], unfilled: 0, riskierThanSelling: false, inputUsed: quantity, outputQuantity: null,
     },
     {
       kind: 'promote', recipes: [{ id: 'large-bone-to-ancient-bone', input: longBone, output: ancientBone, inputQuantity: 50 }],
@@ -104,6 +104,7 @@ export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantit
       secondPromotions: null,
       purchases: [{ item: ancientBone, quantity: 100, cost: 186100 }, { item: bone(24277, 'Tas de poussière cristalline', 6), quantity: 500, cost: 548461 }],
       bound: [{ item: bone(20796, 'Pierre philosophale', null), quantity: 500, cost: 0 }],
+      fromStock: [{ item: ancientBone, quantity: 20, cost: 37220 }, { item: bone(24277, 'Tas de poussière cristalline', 6), quantity: 100, cost: 86700 }],
       unfilled: 0, riskierThanSelling: false, inputUsed: quantity, outputQuantity: { p10: quantity * 2 / 5, median: quantity * 2 / 5 + 8, p90: quantity / 2 },
     },
   ],
@@ -118,12 +119,12 @@ export const boneChipOptions: OptionsComparison = {
     { ...longBoneOptions().options[0]!, value: { p10: 90, median: 90, p90: 90 } },
     {
       ...longBoneOptions().options[1]!, available: false, unavailableReason: 'Il faut au moins 50 exemplaires pour une promotion.',
-      value: { p10: 0, median: 0, p90: 0 }, gain: { p10: 0, median: 0, p90: 0 }, purchases: [], bound: [], promotions: 0,
+      value: { p10: 0, median: 0, p90: 0 }, gain: { p10: 0, median: 0, p90: 0 }, purchases: [], bound: [], fromStock: [], promotions: 0,
     },
     {
       kind: 'chain', recipes: [], promotions: 3, available: true, unavailableReason: null,
       value: { p10: -12738, median: 500, p90: 3919 }, gain: { p10: -12828, median: 410, p90: 3829 },
-      secondPromotions: { p10: 3, median: 3, p90: 4 }, purchases: [], bound: [], unfilled: 12, riskierThanSelling: true,
+      secondPromotions: { p10: 3, median: 3, p90: 4 }, purchases: [], bound: [], fromStock: [], unfilled: 12, riskierThanSelling: true,
       inputUsed: 150, outputQuantity: { p10: 50, median: 62, p90: 70 },
     },
   ],

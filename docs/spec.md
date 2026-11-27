@@ -109,6 +109,7 @@ Précisions d'implémentation (2026-11-27) :
 - Enchaîner : les deux étapes sont simulées ensemble (le nombre de 2es promotions dépend du 1er tirage) ; la liste d'achats est donnée au nombre médian de 2es promotions.
 - Pas assez pour une promotion : l'option est affichée comme impossible, avec la quantité nécessaire.
 - L'avertissement « 1 fois sur 10, rapporte moins que vendre » n'est affiché que pour une option dont la médiane bat « vendre ».
+- Chaque carte détaille ce que l'option consomme : à acheter (prix d'achat), pris dans ton stock (prix de vente, ce qu'on renonce à encaisser), pierres et cristaux (valeur du profil). Ajouté le 2026-11-27 pour rendre le calcul vérifiable.
 
 ### Profit réel
 

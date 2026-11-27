@@ -77,6 +77,8 @@ final class OptionCalculatorTest extends TestCase
         self::assertSame(500 * Fees::net(100), $sell->value->median);
         self::assertSame(0, $sell->gain->median);
         self::assertSame(500, $sell->inputUsed);
+        self::assertSame([], $sell->fromStock);
+        self::assertSame([], self::option($c->options, 'promote')->fromStock, 'rien d\'autre en stock que le matériau évalué');
         self::assertNull($sell->outputQuantity);
 
         // 10 promotions : 200 éclats vendus 17 000, achats 10 éclats (catalyseur) + 50 poussières = 7 200.
@@ -109,6 +111,10 @@ final class OptionCalculatorTest extends TestCase
         $promote = self::option($c->options, 'promote');
         self::assertSame(17000 - 1200 - 50 * 85, $promote->value->median);
         self::assertSame([self::SHARD], array_map(static fn ($p) => $p->itemId, $promote->purchases));
+        self::assertSame([[self::SHIMMERING, 50, 50 * 85]], array_map(static fn ($p) => [$p->itemId, $p->quantity, $p->cost], $promote->fromStock), 'pris dans le stock, à leur valeur de vente');
+
+        $chain = self::option($c->options, 'chain');
+        self::assertSame([[self::SHIMMERING, 50, 50 * 85]], array_map(static fn ($p) => [$p->itemId, $p->quantity, $p->cost], $chain->fromStock));
     }
 
     public function testValeurDesPierres(): void

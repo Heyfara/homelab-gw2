@@ -54,6 +54,7 @@ final readonly class OptionPresenter
             'secondPromotions' => $range($o->secondPromotions),
             'purchases' => array_map($purchase, $o->purchases),
             'bound' => array_map($purchase, $o->bound),
+            'fromStock' => array_map($purchase, $o->fromStock),
             'unfilled' => $o->unfilled,
             'riskierThanSelling' => $o->riskierThanSelling,
             'inputUsed' => $o->inputUsed,

@@ -72,6 +72,31 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
             </div>
           )}
 
+          {o.fromStock.length > 0 && (
+            <div className="text-sm">
+              <p id={`${titleId}-stock`} className="text-zinc-500 dark:text-slate-400">
+                Pris dans ton stock{o.kind === 'chain' ? ' (nombre médian de 2es promotions)' : ''}, à leur prix de vente
+              </p>
+              <ul aria-labelledby={`${titleId}-stock`}>
+                {o.fromStock.map((p) => (
+                  <li key={p.item.id} className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5">
+                      <ItemIcon item={p.item} />
+                      {formatInt(p.quantity)} × {p.item.name}
+                    </span>
+                    <Coins value={p.cost} />
+                  </li>
+                ))}
+                {o.fromStock.length > 1 && (
+                  <li className="mt-1 flex justify-between gap-2 border-t border-zinc-100 pt-1 dark:border-slate-800">
+                    <span className="text-zinc-500 dark:text-slate-400">Total</span>
+                    <Coins value={o.fromStock.reduce((sum, p) => sum + p.cost, 0)} />
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+
           {o.bound.length > 0 && (
             <ul className="text-sm">
               {o.bound.map((b) => (

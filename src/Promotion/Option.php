@@ -15,6 +15,7 @@ final readonly class Option
      * @param list<string>   $recipes
      * @param list<Purchase> $purchases ingrédients manquants (enchaîner : au nombre médian de 2es promotions)
      * @param list<Purchase> $bound     pierres philosophales, cristaux mystiques
+     * @param list<Purchase> $fromStock autres ingrédients pris dans le stock (coût = valeur de vente)
      */
     public function __construct(
         public string $kind,
@@ -35,6 +36,7 @@ final readonly class Option
         public int $inputUsed = 0,
         /** Exemplaires du produit final obtenus (enchaîner : ceux de la 2de étape). */
         public ?Range $outputQuantity = null,
+        public array $fromStock = [],
     ) {
     }
 

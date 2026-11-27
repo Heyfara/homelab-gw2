@@ -86,6 +86,7 @@ final readonly class OptionCalculator
                 $value->p10 < $sellTotal,
                 $k * $first->inputQuantity,
                 new Range($totals->p10, $totals->median, $totals->p90),
+                $stage1['owned'],
             );
 
             foreach ($chains[$first->id] as $second) {
@@ -107,13 +108,14 @@ final readonly class OptionCalculator
      *
      * @param array<int, int> $holdings modifié
      *
-     * @return array{cost: int, purchases: list<Purchase>, bound: list<Purchase>, unfilled: int}
+     * @return array{cost: int, purchases: list<Purchase>, bound: list<Purchase>, owned: list<Purchase>, unfilled: int}
      */
     private function stage(Valuation $valuation, Recipe $recipe, int $k, array &$holdings, bool $mainFromHoldings): array
     {
         $cost = 0;
         $purchases = [];
         $bound = [];
+        $owned = [];
         $unfilled = 0;
         foreach ($recipe->ingredients as $ingredient) {
             $needed = $ingredient->quantity * $k;
@@ -122,9 +124,9 @@ final readonly class OptionCalculator
                     continue;
                 }
                 // Le matériau possédé est celui qu'on évalue : seul le manque coûte.
-                $owned = min($holdings[$recipe->input->id] ?? 0, $needed);
-                $holdings[$recipe->input->id] = ($holdings[$recipe->input->id] ?? 0) - $owned;
-                $needed -= $owned;
+                $main = min($holdings[$recipe->input->id] ?? 0, $needed);
+                $holdings[$recipe->input->id] = ($holdings[$recipe->input->id] ?? 0) - $main;
+                $needed -= $main;
                 if (0 === $needed) {
                     continue;
                 }
@@ -141,9 +143,12 @@ final readonly class OptionCalculator
             if (null !== $used['bound']) {
                 $bound[] = $used['bound'];
             }
+            if (null !== $used['owned']) {
+                $owned[] = $used['owned'];
+            }
         }
 
-        return ['cost' => $cost, 'purchases' => $purchases, 'bound' => $bound, 'unfilled' => $unfilled];
+        return ['cost' => $cost, 'purchases' => $purchases, 'bound' => $bound, 'owned' => $owned, 'unfilled' => $unfilled];
     }
 
     /**
@@ -151,7 +156,7 @@ final readonly class OptionCalculator
      * promotions dépend du tirage : les deux étapes sont simulées ensemble.
      *
      * @param array<int, int>                                                                 $holdings stock après la 1re étape
-     * @param array{cost: int, purchases: list<Purchase>, bound: list<Purchase>, unfilled: int} $stage1
+     * @param array{cost: int, purchases: list<Purchase>, bound: list<Purchase>, owned: list<Purchase>, unfilled: int} $stage1
      */
     private function chain(Valuation $valuation, Recipe $first, Recipe $second, int $k, YieldSamples $samples1, array $holdings, int $fixed, int $sellTotal, array $stage1): Option
     {
@@ -202,6 +207,7 @@ final readonly class OptionCalculator
             $value->p10 < $sellTotal,
             $k * $first->inputQuantity,
             Range::of($outputs),
+            self::merge([...$stage1['owned'], ...$median['owned']]),
         );
     }
 
