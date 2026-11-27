@@ -1,0 +1,65 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { boneChipOptions, longBoneOptions } from '../test-fixtures'
+import { MaterialPage } from './MaterialPage'
+
+const urls: URL[] = []
+
+beforeEach(() => {
+  urls.length = 0
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = new URL(String(input), 'http://localhost')
+    urls.push(url)
+    if (url.pathname === '/api/profiles/alice/materials/24341/options') {
+      const mode = (url.searchParams.get('mode') ?? 'instant') as 'instant' | 'patient'
+      return Response.json(longBoneOptions(mode, Number(url.searchParams.get('quantity'))))
+    }
+    if (url.pathname === '/api/profiles/alice/materials/24342/options') return Response.json(boneChipOptions)
+    return new Response(null, { status: 404 })
+  })
+})
+
+describe('MaterialPage', () => {
+  it('compare les options et met en avant la recommandation', async () => {
+    render(<MaterialPage slug="alice" itemId={24341} />)
+
+    const recommended = await screen.findByRole('article', { name: /Promouvoir/ })
+    expect(within(recommended).getByText('Recommandé')).toBeTruthy()
+    expect(within(recommended).getByTestId('gain-median').textContent).toBe('+8 or 40 a 28 c')
+    expect(recommended.textContent).toContain('100 × Os ancien')
+    expect(recommended.textContent).toContain('500 × Pierre philosophale')
+    expect(screen.getByRole('article', { name: /Vendre/ }).textContent).toContain('13 or 67 a 9 c')
+    expect(screen.getByRole('img', { name: /Comparaison des options/ })).toBeTruthy()
+  })
+
+  it('recalcule pour une autre quantité et un autre mode', async () => {
+    render(<MaterialPage slug="alice" itemId={24341} />)
+    await screen.findByRole('article', { name: /Promouvoir/ })
+
+    fireEvent.change(screen.getByLabelText('Quantité'), { target: { value: '2500' } })
+    await waitFor(() => expect(urls.at(-1)?.searchParams.get('quantity')).toBe('2500'))
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Patient' }))
+    await waitFor(() => expect(urls.at(-1)?.searchParams.get('mode')).toBe('patient'))
+    expect(await screen.findByText('25 or')).toBeTruthy()
+  })
+
+  it('explique une option impossible et signale les risques', async () => {
+    render(<MaterialPage slug="alice" itemId={24342} />)
+
+    expect(await screen.findByText('Il faut au moins 50 exemplaires pour une promotion.')).toBeTruthy()
+    const chain = screen.getByRole('article', { name: /Enchaîner/ })
+    expect(chain.textContent).toContain('1 fois sur 10')
+    expect(chain.textContent).toContain('12 exemplaires')
+    expect(chain.textContent).toContain('puis 3 à 4 promotions')
+  })
+
+  it('pas d’avertissement de risque pour une option qui perd déjà en médiane', async () => {
+    const losing = { ...boneChipOptions, options: boneChipOptions.options.map((o) => (o.kind === 'chain' ? { ...o, gain: { p10: -9, median: -5, p90: -1 } } : o)) }
+    vi.mocked(fetch).mockImplementation(async () => Response.json(losing))
+    render(<MaterialPage slug="alice" itemId={24342} />)
+
+    const chain = await screen.findByRole('article', { name: /Enchaîner/ })
+    expect(chain.textContent).not.toContain('1 fois sur 10')
+  })
+})

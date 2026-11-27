@@ -72,3 +72,38 @@ export type RecipeDetail = {
   prices: Prices | null
   pricesError: string | null
 }
+
+export type PriceMode = 'instant' | 'patient'
+export type ValueRange = { p10: number; median: number; p90: number }
+export type Purchase = { item: Item; quantity: number; cost: number }
+
+/** Reflète OptionPresenter::option(). Montants en cuivres. */
+export type Option = {
+  kind: 'sell' | 'promote' | 'chain'
+  recipes: { id: string; input: Item; output: Item; inputQuantity: number }[]
+  promotions: number
+  available: boolean
+  unavailableReason: string | null
+  /** Ce que rapporte l'option. */
+  value: ValueRange
+  /** Valeur − « vendre ». */
+  gain: ValueRange
+  /** Enchaîner : nombre de 2es promotions. */
+  secondPromotions: ValueRange | null
+  purchases: Purchase[]
+  /** Pierres et cristaux (cost = valeur réglée dans le profil). */
+  bound: Purchase[]
+  unfilled: number
+  riskierThanSelling: boolean
+}
+
+/** GET /api/profiles/{slug}/materials/{id}/options (OptionPresenter::comparison). */
+export type OptionsComparison = {
+  material: Item
+  quantity: number
+  mode: PriceMode
+  pricesFetchedAt: string | null
+  /** Index de l'option recommandée. */
+  recommended: number
+  options: Option[]
+}

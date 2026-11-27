@@ -28,3 +28,6 @@ export function formatCoins(copper: number): string {
   const parts = [gold && `${integer.format(gold)} or`, silver && `${silver} a`, rest % 100 && `${rest % 100} c`].filter(Boolean)
   return sign + (parts.length ? parts.join(' ') : '0 c')
 }
+
+/** Gain signé : « +8 or 40 a », « −2 a 50 c », « 0 c ». */
+export const formatGain = (copper: number) => (copper > 0 ? '+' : '') + formatCoins(copper)

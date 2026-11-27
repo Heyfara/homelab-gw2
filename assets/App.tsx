@@ -3,6 +3,7 @@ import { usePath } from './hooks/usePath'
 import { useProfiles } from './hooks/useProfiles'
 import { ProfilePicker } from './layout/ProfilePicker'
 import { Shell } from './layout/Shell'
+import { MaterialPage } from './pages/MaterialPage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipesPage } from './pages/RecipesPage'
 
@@ -27,7 +28,7 @@ const remembered = {
   },
 }
 
-/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements et /:profil/rendements/:recette. */
+/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements(/:recette), /:profil/materiau/:id (options). */
 export function App() {
   const [path, navigate] = usePath()
   const { profiles, error } = useProfiles()
@@ -71,13 +72,20 @@ export function App() {
   }
 
   const tab = page === 'rendements' ? 'rendements' : 'stock'
+  const materialId = page === 'materiau' && recipeId && /^\d+$/.test(recipeId) ? Number(recipeId) : null
   const base = `/${profile.slug}/rendements`
 
   return (
     <Shell profile={profile} tab={tab} onNavigate={navigate} onChangeProfile={toPicker}>
-      {tab === 'stock' && <p>Rien à afficher pour l’instant.</p>}
+      {tab === 'stock' && materialId && <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} />}
+      {tab === 'stock' && !materialId && <p>Rien à afficher pour l’instant.</p>}
       {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}
-      {tab === 'rendements' && recipeId && <RecipeDetailPage key={recipeId} id={recipeId} onBack={() => navigate(base)} />}
+      {tab === 'rendements' && recipeId && <RecipeDetailPage
+          key={recipeId}
+          id={recipeId}
+          onBack={() => navigate(base)}
+          onCompare={(itemId) => navigate(`/${profile.slug}/materiau/${itemId}`)}
+        />}
     </Shell>
   )
 }

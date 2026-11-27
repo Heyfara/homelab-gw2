@@ -1,0 +1,112 @@
+import { useState } from 'react'
+import { useJson } from '../hooks/useJson'
+import type { OptionsComparison, PriceMode } from '../http/types'
+import { ItemIcon } from '../ui/ItemIcon'
+import { OptionCard } from '../ui/OptionCard'
+import { OptionsChart } from '../ui/OptionsChart'
+
+const MAX_QUANTITY = 1_000_000
+const MAX_PROMOTIONS = 1000
+
+const intIn = (value: string, max: number) => {
+  const n = Number(value)
+  return value !== '' && Number.isInteger(n) && n >= 1 && n <= max ? n : null
+}
+
+/** Détail d'un matériau : vendre, promouvoir ou enchaîner (docs/spec.md § 5, écran 2). */
+export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: string; itemId: number; initialQuantity?: number }) {
+  const [quantityInput, setQuantityInput] = useState(String(initialQuantity))
+  const [promotionsInput, setPromotionsInput] = useState('')
+  const [mode, setMode] = useState<PriceMode | null>(null)
+  const [query, setQuery] = useState({ quantity: initialQuantity, promotions: null as number | null })
+
+  const params = new URLSearchParams({ quantity: String(query.quantity) })
+  if (query.promotions) params.set('promotions', String(query.promotions))
+  if (mode) params.set('mode', mode)
+  const { data, error, loading } = useJson<OptionsComparison>(`/api/profiles/${slug}/materials/${itemId}/options?${params}`)
+
+  const changeQuantity = (value: string) => {
+    setQuantityInput(value)
+    const n = intIn(value, MAX_QUANTITY)
+    if (n) setQuery((q) => ({ ...q, quantity: n }))
+  }
+  const changePromotions = (value: string) => {
+    setPromotionsInput(value)
+    if (value === '') setQuery((q) => ({ ...q, promotions: null }))
+    const n = intIn(value, MAX_PROMOTIONS)
+    if (n) setQuery((q) => ({ ...q, promotions: n }))
+  }
+
+  if (error && !data) return <p>Impossible de calculer les options (prix du comptoir indisponibles ?).</p>
+  if (!data) return <p className="text-zinc-500">Calcul…</p>
+
+  const currentMode = mode ?? data.mode
+  const input = 'w-32 rounded border bg-transparent px-2 py-1 tabular-nums'
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-zinc-900 dark:text-slate-100">
+        <ItemIcon item={data.material} size="md" />
+        {data.material.name}
+      </h2>
+
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="flex flex-col gap-1 text-sm">
+          Quantité
+          <input
+            type="number"
+            min={1}
+            max={MAX_QUANTITY}
+            value={quantityInput}
+            onChange={(e) => changeQuantity(e.target.value)}
+            className={`${input} ${intIn(quantityInput, MAX_QUANTITY) ? 'border-zinc-300 dark:border-slate-700' : 'border-red-500'}`}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Promotions
+          <input
+            type="number"
+            min={1}
+            max={MAX_PROMOTIONS}
+            placeholder="auto"
+            value={promotionsInput}
+            onChange={(e) => changePromotions(e.target.value)}
+            className={`${input} ${promotionsInput === '' || intIn(promotionsInput, MAX_PROMOTIONS) ? 'border-zinc-300 dark:border-slate-700' : 'border-red-500'}`}
+          />
+        </label>
+        <fieldset className="flex flex-col gap-1 text-sm">
+          <legend className="mb-1">Prix</legend>
+          <div role="radiogroup" className="flex rounded ring-1 ring-zinc-300 dark:ring-slate-700">
+            {(['instant', 'patient'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={currentMode === m}
+                onClick={() => setMode(m)}
+                className={`px-3 py-1 ${currentMode === m ? 'bg-zinc-900 text-white dark:bg-slate-100 dark:text-slate-900' : ''}`}
+              >
+                {m === 'instant' ? 'Immédiat' : 'Patient'}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {loading && <span className="text-sm text-zinc-500">calcul…</span>}
+      </div>
+
+      <section className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800">
+        <OptionsChart comparison={data} />
+        <p className="mt-2 text-xs text-zinc-500 dark:text-slate-400">
+          Barre : ce que rapporte l’option 8 fois sur 10 ; point : la médiane. Ingrédients possédés comptés à leur prix de vente, manquants à
+          leur prix d’achat.
+        </p>
+      </section>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {data.options.map((o, i) => (
+          <OptionCard key={i} option={o} comparison={data} recommended={i === data.recommended} />
+        ))}
+      </div>
+    </div>
+  )
+}

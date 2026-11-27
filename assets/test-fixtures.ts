@@ -1,4 +1,4 @@
-import type { Distribution, Prices, Recipe } from './http/types'
+import type { Distribution, OptionsComparison, Prices, Recipe } from './http/types'
 
 const item = (id: number, name: string, tier: number | null) => ({ id, name, icon: `https://render/${id}.png`, tier })
 
@@ -75,4 +75,52 @@ export const woolPrices: Prices = {
   19718: price(5, 12, 3, 9),
   19739: price(16, 20, 13, 16),
   24273: price(193, 194, 164, 164),
+}
+
+const bone = (id: number, name: string, tier: number | null) => ({ id, name, icon: null, tier })
+const longBone = bone(24341, 'Os long', 5)
+const ancientBone = bone(24358, 'Os ancien', 6)
+
+/** Os longs : promouvoir rapporte, réponse de /api/profiles/{slug}/materials/{id}/options. */
+export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantity = 5000): OptionsComparison => ({
+  material: longBone,
+  quantity,
+  mode,
+  pricesFetchedAt: '2026-11-27T18:10:00+00:00',
+  recommended: 1,
+  options: [
+    {
+      kind: 'sell', recipes: [], promotions: 0, available: true, unavailableReason: null,
+      value: { p10: 136709, median: 136709, p90: 136709 }, gain: { p10: 0, median: 0, p90: 0 },
+      secondPromotions: null, purchases: [], bound: [], unfilled: 0, riskierThanSelling: false,
+    },
+    {
+      kind: 'promote', recipes: [{ id: 'large-bone-to-ancient-bone', input: longBone, output: ancientBone, inputQuantity: 50 }],
+      promotions: quantity / 50, available: true, unavailableReason: null,
+      value: { p10: 188445, median: mode === 'instant' ? 220737 : 250000, p90: 251625 }, gain: { p10: 51736, median: 84028, p90: 114916 },
+      secondPromotions: null,
+      purchases: [{ item: ancientBone, quantity: 100, cost: 186100 }, { item: bone(24277, 'Tas de poussière cristalline', 6), quantity: 500, cost: 548461 }],
+      bound: [{ item: bone(20796, 'Pierre philosophale', null), quantity: 500, cost: 0 }],
+      unfilled: 0, riskierThanSelling: false,
+    },
+  ],
+})
+
+export const boneChipOptions: OptionsComparison = {
+  ...longBoneOptions(),
+  material: bone(24342, 'Bout d’os', 1),
+  quantity: 30,
+  recommended: 0,
+  options: [
+    { ...longBoneOptions().options[0]!, value: { p10: 90, median: 90, p90: 90 } },
+    {
+      ...longBoneOptions().options[1]!, available: false, unavailableReason: 'Il faut au moins 50 exemplaires pour une promotion.',
+      value: { p10: 0, median: 0, p90: 0 }, gain: { p10: 0, median: 0, p90: 0 }, purchases: [], bound: [], promotions: 0,
+    },
+    {
+      kind: 'chain', recipes: [], promotions: 3, available: true, unavailableReason: null,
+      value: { p10: -12738, median: 500, p90: 3919 }, gain: { p10: -12828, median: 410, p90: 3829 },
+      secondPromotions: { p10: 3, median: 3, p90: 4 }, purchases: [], bound: [], unfilled: 12, riskierThanSelling: true,
+    },
+  ],
 }

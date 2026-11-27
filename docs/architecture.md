@@ -19,6 +19,8 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 - `Gw2` : client de l'API officielle (`gw2.client`, `https://api.guildwars2.com`).
 - `Silveress` : lecture et import du sondage de 2014.
 - `Promotion` : `YieldRepository` (choix des mesures : recette ≥ 30, sinon groupe, sinon minimum), `Simulator` (5 000 tirages, graine dérivée de la recette et de k : résultats stables d'un affichage à l'autre), `RecipePresenter` (JSON).
+- `Promotion\OptionCalculator` : vendre / promouvoir / enchaîner pour N exemplaires (`Valuation` : possédé au prix de vente, manquant au prix d'achat, pierres et cristaux à la valeur du profil). Promouvoir : quantiles de la valeur déduits de ceux de la distribution (valeur croissante). Enchaîner : les deux étapes simulées ensemble, tirage par tirage.
+- `Profile` : `Profiles` (GW2_PROFILES), `ProfileSettingsRepository` (pierres, cristaux, mode de prix).
 - `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, cache 5 min, un appel pour tous les objets manquants).
 
 ## API
@@ -27,7 +29,8 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 |---|---|
 | `GET /api/profiles` | profils |
 | `GET /api/recipes` | recettes + rendement d'une promotion |
-| `GET /api/recipes/{id}?promotions=k` | recette + distribution du total pour k promotions (1 à 1000) |
+| `GET /api/recipes/{id}?promotions=k` | recette + distribution du total pour k promotions (1 à 1000) + prix |
+| `GET /api/profiles/{slug}/materials/{id}/options?quantity=N&promotions=k&mode=` | options pour N exemplaires (503 sans prix) |
 
 ## Commandes
 

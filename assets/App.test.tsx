@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 
-import { woolRecipe } from './test-fixtures'
+import { longBoneOptions, woolRecipe } from './test-fixtures'
 
 const profiles = [
   { slug: 'alice', name: 'Alice' },
@@ -77,5 +77,19 @@ describe('App', () => {
     render(<App />)
 
     expect(await screen.findByRole('heading', { name: 'Chute de jute → Chute de laine' })).toBeTruthy()
+  })
+
+  it('ouvre la comparaison des options d’un matériau', async () => {
+    window.history.replaceState(null, '', '/alice/materiau/24341')
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input) === '/api/profiles') return Response.json(profiles)
+      if (String(input).startsWith('/api/profiles/alice/materials/24341/options')) return Response.json(longBoneOptions())
+      return new Response(null, { status: 404 })
+    })
+
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Os long' })).toBeTruthy()
+    expect(screen.getByRole('article', { name: /Promouvoir/ })).toBeTruthy()
   })
 })

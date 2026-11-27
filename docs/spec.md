@@ -104,6 +104,12 @@ Pour un matériau Tn possédé en quantité N :
 Pour chaque option : liste d'achats (ingrédients manquants), pierres nécessaires, gain médian, fourchette p10–p90, et écart par rapport à « vendre ».
 Recommandation : l'option au meilleur gain **médian** (choix validé : la médiane, pas la moyenne), avec un avertissement si p10 est sous « vendre ».
 
+Précisions d'implémentation (2026-11-27) :
+- Valeur d'une option = ventes nettes − achats − valeur de vente des autres ingrédients possédés consommés − pierres et cristaux. Les N exemplaires évalués ne sont pas un coût (on les compare à « vendre »). Le catalyseur (1 exemplaire du produit) est acheté s'il n'est pas possédé, même pour la 2e étape d'un enchaînement.
+- Enchaîner : les deux étapes sont simulées ensemble (le nombre de 2es promotions dépend du 1er tirage) ; la liste d'achats est donnée au nombre médian de 2es promotions.
+- Pas assez pour une promotion : l'option est affichée comme impossible, avec la quantité nécessaire.
+- L'avertissement « 1 fois sur 10, rapporte moins que vendre » n'est affiché que pour une option dont la médiane bat « vendre ».
+
 ### Profit réel
 
 Quand je saisis un résultat (« 3 promotions → 52 fioles »), l'appli enregistre aussi **les prix du moment** de chaque objet concerné et le mode de prix. Elle affiche alors :
