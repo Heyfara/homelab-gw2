@@ -1,8 +1,8 @@
 import type { Item, Prices } from '../http/types'
-import { formatCoins } from './format'
 import { ItemIcon } from './ItemIcon'
+import { Coins } from './Coins'
 
-const cell = (value: number | null | undefined) => (value === null || value === undefined ? '—' : formatCoins(value))
+const cell = (value: number | null | undefined) => (value === null || value === undefined ? '—' : <Coins value={value} />)
 
 /** Prix unitaires du comptoir pour les objets d'une recette (sans les objets liés au compte). */
 export function PriceTable({ items, prices }: { items: Item[]; prices: Prices }) {

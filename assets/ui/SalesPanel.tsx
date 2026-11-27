@@ -1,6 +1,7 @@
 import { useJson } from '../hooks/useJson'
 import type { Sales } from '../http/types'
-import { formatCoins, formatInt } from './format'
+import { formatInt } from './format'
+import { Coins } from './Coins'
 
 const dateTime = (iso: string) =>
   new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -33,8 +34,8 @@ export function SalesPanel({ slug, itemId }: { slug: string; itemId: number }) {
         <>
           <p className="text-sm">
             <strong className="tabular-nums">{formatInt(data.totals.quantity)} vendus</strong> en {formatInt(data.totals.count)} vente
-            {data.totals.count > 1 ? 's' : ''} : <strong className="tabular-nums">{formatCoins(data.totals.net)} net</strong>{' '}
-            <span className="text-zinc-500 dark:text-slate-400">({formatCoins(data.totals.gross)} avant taxes)</span>
+            {data.totals.count > 1 ? 's' : ''} : <strong className="tabular-nums"><Coins value={data.totals.net} /> net</strong>{' '}
+            <span className="text-zinc-500 dark:text-slate-400">(<Coins value={data.totals.gross} /> avant taxes)</span>
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm tabular-nums">
@@ -51,8 +52,8 @@ export function SalesPanel({ slug, itemId }: { slug: string; itemId: number }) {
                   <tr key={s.id} className="border-t border-zinc-100 dark:border-slate-800">
                     <td className="py-1 pr-4 whitespace-nowrap">{dateTime(s.purchased)}</td>
                     <td className="py-1 pr-4 text-right">{formatInt(s.quantity)}</td>
-                    <td className="py-1 pr-4 text-right whitespace-nowrap">{formatCoins(s.price)}</td>
-                    <td className="py-1 text-right whitespace-nowrap">{formatCoins(s.net)}</td>
+                    <td className="py-1 pr-4 text-right whitespace-nowrap"><Coins value={s.price} /></td>
+                    <td className="py-1 text-right whitespace-nowrap"><Coins value={s.net} /></td>
                   </tr>
                 ))}
               </tbody>

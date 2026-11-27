@@ -56,7 +56,7 @@ describe('ObservationsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(writes[0]).toEqual({ method: 'POST', url: '/api/profiles/alice/observations', body: { recipeId: 'jute-scrap-to-wool-scrap', promotions: 1, quantity: 60 } }))
-    expect(await screen.findByText(/malchanceux/)).toBeTruthy()
+    expect(await screen.findByText((_, el) => el?.tagName === 'P' && /^Enregistré, malchanceux : −.+ par rapport à la médiane\.$/.test(el.textContent ?? ''))).toBeTruthy()
     expect(screen.getAllByRole('row', { name: /Chute de laine/ })).toHaveLength(2)
   })
 

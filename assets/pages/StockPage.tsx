@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { StockMaterial, StockOverview } from '../http/types'
-import { formatCoins, formatGain, formatInt } from '../ui/format'
+import { formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
 import { optionSummary } from '../ui/optionTitle'
 import { Quantity } from '../ui/Quantity'
+import { Coins } from '../ui/Coins'
 
 const SOURCE_LABELS: Record<string, string> = {
   materials: 'stockage de matériaux',
@@ -100,7 +101,7 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
       {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
 
       <p className="text-lg">
-        Gain possible : <strong className="tabular-nums text-zinc-900 dark:text-slate-100">{formatGain(potential)}</strong>
+        Gain possible : <strong className="tabular-nums text-zinc-900 dark:text-slate-100"><Coins value={potential} signed /></strong>
         <span className="text-sm text-zinc-500 dark:text-slate-400"> en suivant les recommandations (médiane, par rapport à tout vendre)</span>
       </p>
 
@@ -137,7 +138,7 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
                   <td className="px-3 py-2 text-right">
                     <Quantity total={m.quantity} sources={m.sources} />
                   </td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatCoins(m.sellValue)}</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums"><Coins value={m.sellValue} /></td>
                   <td className="px-3 py-2">
                     <span
                       className={`rounded px-2 py-0.5 text-xs ${m.best.kind === 'sell' ? 'ring-1 ring-zinc-300 dark:ring-slate-700' : 'bg-(--color-yield) text-white'}`}
@@ -148,7 +149,7 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
                     {optionSummary(m.best) && <p className="mt-1 text-xs text-zinc-500 dark:text-slate-400">{optionSummary(m.best)}</p>}
                   </td>
                   <td className="px-3 py-2 text-right font-semibold whitespace-nowrap tabular-nums text-zinc-900 dark:text-slate-100">
-                    {m.best.gain === 0 ? '—' : formatGain(m.best.gain)}
+                    {m.best.gain === 0 ? '—' : <Coins value={m.best.gain} signed />}
                   </td>
                 </tr>
               ))}

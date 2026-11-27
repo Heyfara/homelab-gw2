@@ -18,15 +18,31 @@ export function measuresLabel(source: string, measures: number, long = false): s
   return `${n} du groupe`
 }
 
-/** Cuivres → « 123 or 45 a 67 c », comme en jeu (1 a = 100 c, 1 or = 100 a). */
-export function formatCoins(copper: number): string {
-  const sign = copper < 0 ? '−' : ''
+export type CoinUnit = 'gold' | 'silver' | 'copper'
+export const COIN_LABELS: Record<CoinUnit, string> = { gold: 'or', silver: 'a', copper: 'c' }
+
+/** Cuivres → or, argent, cuivre non nuls (1 a = 100 c, 1 or = 100 a) ; 0 → « 0 c ». */
+export function coinParts(copper: number): { negative: boolean; parts: { unit: CoinUnit; amount: string }[] } {
   let rest = Math.abs(Math.round(copper))
   const gold = Math.floor(rest / 10000)
   rest -= gold * 10000
   const silver = Math.floor(rest / 100)
-  const parts = [gold && `${integer.format(gold)} or`, silver && `${silver} a`, rest % 100 && `${rest % 100} c`].filter(Boolean)
-  return sign + (parts.length ? parts.join(' ') : '0 c')
+  const parts = (
+    [
+      ['gold', gold],
+      ['silver', silver],
+      ['copper', rest % 100],
+    ] as const
+  )
+    .filter(([, n]) => n > 0)
+    .map(([unit, n]) => ({ unit, amount: integer.format(n) }))
+  return { negative: copper < 0 && parts.length > 0, parts: parts.length ? parts : [{ unit: 'copper', amount: '0' }] }
+}
+
+/** Cuivres → « 123 or 45 a 67 c », comme en jeu. Pour les textes (aria-label…) ; à l'écran : <Coins>. */
+export function formatCoins(copper: number): string {
+  const { negative, parts } = coinParts(copper)
+  return (negative ? '−' : '') + parts.map((p) => `${p.amount} ${COIN_LABELS[p.unit]}`).join(' ')
 }
 
 /** Gain signé : « +8 or 40 a », « −2 a 50 c », « 0 c ». */

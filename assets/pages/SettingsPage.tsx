@@ -3,7 +3,7 @@ import { useJson } from '../hooks/useJson'
 import { send } from '../http/send'
 import type { PriceMode, Settings } from '../http/types'
 import { ExternalLink } from '../ui/ExternalLink'
-import { formatCoins } from '../ui/format'
+import { Coins } from '../ui/Coins'
 
 const card = 'flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800'
 const field = 'rounded border border-zinc-300 bg-transparent px-2 py-1 dark:border-slate-700'
@@ -131,7 +131,7 @@ function ValuesSection({ url, settings, onChange }: { url: string; settings: Set
       {label}
       <span className="flex items-center gap-2">
         <input type="number" min={0} value={value} onChange={(e) => set(e.target.value)} aria-label={label} className={`${field} w-32 tabular-nums`} />
-        <span className="text-zinc-500 dark:text-slate-400">{valid(value) ? formatCoins(Number(value)) : '—'}</span>
+        <span className="text-zinc-500 dark:text-slate-400">{valid(value) ? <Coins value={Number(value)} /> : '—'}</span>
       </span>
       <span className="text-xs text-zinc-500 dark:text-slate-400">{help}</span>
     </label>

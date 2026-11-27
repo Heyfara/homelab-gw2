@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { useJson } from '../hooks/useJson'
 import { send } from '../http/send'
 import type { Observation, Recipe } from '../http/types'
-import { CATEGORY_LABELS, formatCoins, formatGain, formatInt } from '../ui/format'
+import { CATEGORY_LABELS, formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
+import { Coins } from '../ui/Coins'
 
 const field = 'rounded border border-zinc-300 bg-transparent px-2 py-1 tabular-nums dark:border-slate-700'
 const button = 'rounded bg-zinc-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900'
-const luckLabel = (luck: number) => (luck >= 0 ? `chanceux : ${formatGain(luck)} par rapport à la médiane` : `malchanceux : ${formatGain(luck)} par rapport à la médiane`)
+const luckLabel = (luck: number) => (
+  <>
+    {luck >= 0 ? 'chanceux' : 'malchanceux'} : <Coins value={luck} signed /> par rapport à la médiane
+  </>
+)
 
 /** « Mes promotions » : saisir un résultat, voir profit réel et chance (docs/spec.md § 5, écran 4). */
 export function ObservationsPage({ slug, initialRecipe }: { slug: string; initialRecipe?: string }) {
@@ -42,10 +47,10 @@ export function ObservationsPage({ slug, initialRecipe }: { slug: string; initia
         <>
           <p className="flex flex-wrap gap-x-6 text-sm">
             <span>
-              Profit réel total : <strong className="tabular-nums">{formatCoins(totalProfit)}</strong>
+              Profit réel total : <strong className="tabular-nums"><Coins value={totalProfit} /></strong>
             </span>
             <span>
-              Chance cumulée : <strong className="tabular-nums">{formatGain(totalLuck)}</strong>
+              Chance cumulée : <strong className="tabular-nums"><Coins value={totalLuck} signed /></strong>
             </span>
           </p>
           <div className="overflow-x-auto rounded-lg bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800">
@@ -82,7 +87,7 @@ function EntryForm({ url, recipes, initialRecipe, onSaved }: { url: string; reci
   const [recipeId, setRecipeId] = useState(initialRecipe ?? recipes[0]?.id ?? '')
   const [promotions, setPromotions] = useState('1')
   const [quantity, setQuantity] = useState('')
-  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  const [status, setStatus] = useState<{ ok: boolean; text: ReactNode } | null>(null)
   const [busy, setBusy] = useState(false)
   const recipe = recipes.find((r) => r.id === recipeId)
   const k = Number(promotions)
@@ -92,7 +97,7 @@ function EntryForm({ url, recipes, initialRecipe, onSaved }: { url: string; reci
     setStatus(null)
     try {
       const created = await send<Observation>('POST', url, { recipeId, promotions: Number(promotions), quantity: Number(quantity) })
-      setStatus({ ok: true, text: `Enregistré, ${luckLabel(created!.luck)}.` })
+      setStatus({ ok: true, text: <>Enregistré, {luckLabel(created!.luck)}.</> })
       setQuantity('')
       onSaved()
     } catch (e) {
@@ -201,8 +206,8 @@ function EntryRow({ url, entry: e, onChanged }: { url: string; entry: Observatio
           </>
         )}
       </td>
-      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatCoins(e.profit)}</td>
-      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatGain(e.luck)}</td>
+      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums"><Coins value={e.profit} /></td>
+      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums"><Coins value={e.luck} signed /></td>
       <td className="px-3 py-2 text-right whitespace-nowrap">
         {editing ? (
           <button type="button" onClick={save} className="underline">

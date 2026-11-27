@@ -43,7 +43,7 @@ describe('MaterialPage', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Patient' }))
     await waitFor(() => expect(urls.at(-1)?.searchParams.get('mode')).toBe('patient'))
-    expect(await screen.findByText('25 or')).toBeTruthy()
+    expect(await screen.findByText((_, el) => el?.textContent === '25 or' && el.tagName === 'SPAN')).toBeTruthy()
   })
 
   it('explique une option impossible et signale les risques', async () => {

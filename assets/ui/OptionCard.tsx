@@ -1,7 +1,8 @@
 import type { Option, OptionsComparison } from '../http/types'
-import { formatCoins, formatGain, formatInt } from './format'
+import { formatInt } from './format'
 import { ItemIcon } from './ItemIcon'
 import { optionSummary, optionTitle } from './optionTitle'
+import { Coins } from './Coins'
 
 export function OptionCard({ option: o, comparison, recommended }: { option: Option; comparison: OptionsComparison; recommended: boolean }) {
   const title = optionTitle(o, comparison)
@@ -26,11 +27,11 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
       ) : (
         <>
           {o.kind === 'sell' ? (
-            <p className="text-2xl font-semibold tabular-nums text-zinc-900 dark:text-slate-100">{formatCoins(o.value.median)}</p>
+            <p className="text-2xl font-semibold tabular-nums text-zinc-900 dark:text-slate-100"><Coins value={o.value.median} /></p>
           ) : (
             <div>
               <p data-testid="gain-median" className="text-2xl font-semibold tabular-nums text-zinc-900 dark:text-slate-100">
-                {formatGain(o.gain.median)}
+                <Coins value={o.gain.median} signed />
               </p>
               <p className="text-xs text-zinc-500 dark:text-slate-400">par rapport à vendre (médiane)</p>
             </div>
@@ -39,10 +40,10 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
           {o.kind !== 'sell' && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-zinc-500 dark:text-slate-400">Rapporte</dt>
-              <dd className="tabular-nums">{formatCoins(o.value.median)}</dd>
+              <dd className="tabular-nums"><Coins value={o.value.median} /></dd>
               <dt className="text-zinc-500 dark:text-slate-400">Fourchette</dt>
               <dd className="tabular-nums">
-                {formatCoins(o.value.p10)} à {formatCoins(o.value.p90)}
+                <Coins value={o.value.p10} /> à <Coins value={o.value.p90} />
                 <span className="text-zinc-500 dark:text-slate-400"> (8 fois sur 10)</span>
               </dd>
             </dl>
@@ -58,13 +59,13 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
                       <ItemIcon item={p.item} />
                       {formatInt(p.quantity)} × {p.item.name}
                     </span>
-                    <span className="tabular-nums whitespace-nowrap">{formatCoins(p.cost)}</span>
+                    <span className="tabular-nums whitespace-nowrap"><Coins value={p.cost} /></span>
                   </li>
                 ))}
                 {o.purchases.length > 1 && (
                   <li className="mt-1 flex justify-between gap-2 border-t border-zinc-100 pt-1 dark:border-slate-800">
                     <span className="text-zinc-500 dark:text-slate-400">Total</span>
-                    <span className="tabular-nums whitespace-nowrap">{formatCoins(o.purchases.reduce((sum, p) => sum + p.cost, 0))}</span>
+                    <span className="tabular-nums whitespace-nowrap"><Coins value={o.purchases.reduce((sum, p) => sum + p.cost, 0)} /></span>
                   </li>
                 )}
               </ul>
@@ -79,7 +80,7 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
                     <ItemIcon item={b.item} />
                     {formatInt(b.quantity)} × {b.item.name}
                   </span>
-                  <span className="tabular-nums whitespace-nowrap text-zinc-500 dark:text-slate-400">{b.cost === 0 ? 'compté gratuit' : formatCoins(b.cost)}</span>
+                  <span className="tabular-nums whitespace-nowrap text-zinc-500 dark:text-slate-400">{b.cost === 0 ? 'compté gratuit' : <Coins value={b.cost} />}</span>
                 </li>
               ))}
             </ul>

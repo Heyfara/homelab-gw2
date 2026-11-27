@@ -59,3 +59,7 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 | symfony/clock | heure injectable : fraîcheur des prix (cache 5 min) testable sans attendre |
 | phpunit, symfony/browser-kit (dev) | tests unitaires et fonctionnels |
 | react, react-dom, vite, tailwindcss, vitest, testing-library | front et ses tests |
+
+## Ressources graphiques
+
+Pièces d'or, d'argent et de cuivre (`assets/ui/coins/`) : icônes du jeu reprises du wiki officiel (https://wiki.guildwars2.com/wiki/Coin), © ArenaNet, utilisées dans le cadre de ses conditions pour les contenus de fans (usage non commercial). Embarquées dans l'image : aucune requête vers le wiki à l'affichage. Les icônes d'objets viennent de `render.guildwars2.com` (champ `icon` de l'API).

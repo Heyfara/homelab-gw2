@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { OptionsComparison } from '../http/types'
 import { formatCoins } from './format'
 import { optionShortTitle } from './optionTitle'
+import { Coins } from './Coins'
 
 /**
  * Fourchette de chaque option (p10 → p90, point = médiane) face à « vendre »
@@ -27,7 +28,7 @@ export function OptionsChart({ comparison }: { comparison: OptionsComparison }) 
       <span />
       <div className="relative h-5">
         <span className="absolute -translate-x-1/2 text-xs whitespace-nowrap text-zinc-600 dark:text-slate-400" style={{ left: x(sell) }}>
-          vendre {formatCoins(sell)}
+          vendre <Coins value={sell} />
         </span>
       </div>
       {rows.map(({ o, i }) => (
@@ -50,7 +51,7 @@ export function OptionsChart({ comparison }: { comparison: OptionsComparison }) 
                 className="absolute -top-5 z-20 -translate-x-1/2 rounded bg-zinc-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow dark:bg-slate-100 dark:text-slate-900"
                 style={{ left: x(o.value.median) }}
               >
-                {formatCoins(o.value.p10)} · <strong>{formatCoins(o.value.median)}</strong> · {formatCoins(o.value.p90)}
+                <Coins value={o.value.p10} /> · <strong><Coins value={o.value.median} /></strong> · <Coins value={o.value.p90} />
               </div>
             )}
           </div>
@@ -58,8 +59,8 @@ export function OptionsChart({ comparison }: { comparison: OptionsComparison }) 
       ))}
       <span />
       <div className="flex justify-between text-xs text-zinc-500 dark:text-slate-400">
-        <span>{formatCoins(lo)}</span>
-        <span>{formatCoins(hi)}</span>
+        <span><Coins value={lo} /></span>
+        <span><Coins value={hi} /></span>
       </div>
     </div>
   )
