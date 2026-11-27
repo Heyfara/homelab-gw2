@@ -5,6 +5,7 @@ import { formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
 import { OptionCard } from '../ui/OptionCard'
 import { OptionsChart } from '../ui/OptionsChart'
+import { SalesPanel } from '../ui/SalesPanel'
 
 const MAX_QUANTITY = 1_000_000
 const MAX_PROMOTIONS = 1000
@@ -128,6 +129,8 @@ export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: s
           <OptionCard key={i} option={o} comparison={data} recommended={i === data.recommended} />
         ))}
       </div>
+
+      <SalesPanel slug={slug} itemId={itemId} />
     </div>
   )
 }

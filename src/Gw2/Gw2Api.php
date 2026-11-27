@@ -11,7 +11,7 @@ final readonly class Gw2Api
     public const array REQUIRED_PERMISSIONS = ['account', 'inventories', 'characters', 'wallet', 'tradingpost'];
 
     /** Nombre maximal d'ids par requête accepté par l'API. */
-    private const int PAGE = 200;
+    public const int PAGE = 200;
 
     public function __construct(private HttpClientInterface $gw2Client)
     {
@@ -84,11 +84,41 @@ final readonly class Gw2Api
     }
 
     /**
+     * Parcourt un endpoint authentifié paginé (historique du comptoir…), page
+     * après page, selon l'en-tête X-Page-Total. L'appelant peut s'arrêter à
+     * tout moment : les pages suivantes ne sont pas demandées.
+     *
+     * @return \Generator<int, list<array<string, mixed>>>
+     */
+    public function authenticatedPages(string $path, #[\SensitiveParameter] string $key, int $pageSize = self::PAGE): \Generator
+    {
+        $page = 0;
+        do {
+            [$data, $headers] = $this->send($path, ['page' => (string) $page, 'page_size' => (string) $pageSize], $key);
+            if ([] === $data) {
+                return;
+            }
+            yield $data;
+            $total = (int) ($headers['x-page-total'][0] ?? 1);
+        } while (++$page < $total);
+    }
+
+    /**
      * @param array<string, string> $query
      *
      * @return array<mixed>
      */
     private function get(string $path, array $query, #[\SensitiveParameter] ?string $key = null): array
+    {
+        return $this->send($path, $query, $key)[0];
+    }
+
+    /**
+     * @param array<string, string> $query
+     *
+     * @return array{0: array<mixed>, 1: array<string, list<string>>} données, en-têtes
+     */
+    private function send(string $path, array $query, #[\SensitiveParameter] ?string $key = null): array
     {
         $options = ['query' => $query];
         if (null !== $key) {
@@ -99,7 +129,7 @@ final readonly class Gw2Api
         $data = $response->toArray(false);
         // 206 : une partie des ids est invalide ; 404 « all ids provided are invalid » : aucun.
         if (404 === $status && 'all ids provided are invalid' === ($data['text'] ?? null)) {
-            return [];
+            return [[], []];
         }
         // Clé mal formée : 401 ; bien formée mais inconnue : 400 « invalid key ».
         $refused = \in_array($status, [401, 403], true)
@@ -111,6 +141,6 @@ final readonly class Gw2Api
             throw new \RuntimeException(\sprintf('API GW2 %s : HTTP %d, %s', $path, $status, \is_string($data['text'] ?? null) ? $data['text'] : 'sans détail'));
         }
 
-        return $data;
+        return [$data, $response->getHeaders(false)];
     }
 }

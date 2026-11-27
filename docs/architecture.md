@@ -23,6 +23,7 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 - `Profile` : `Profiles` (GW2_PROFILES), `ProfileSettingsRepository` (pierres, cristaux, mode de prix), `ApiKeyVault` (clé GW2 chiffrée XChaCha20-Poly1305, clé dérivée d'`APP_SECRET`, liée au profil ; compte et droits en clair). Écritures protégées contre les autres sites (`SameSiteWrites`, comme homelab-dashboard).
 - `Stock` : `StockOverview` (« Mon stock » : carnets de tout le catalogue en un appel, puis une comparaison par matériau), `StockReader` (matériaux, banque, inventaire partagé, sacs, livraisons, éclats d'esprit ; source sautée si la clé n'a pas le droit ; cache 5 min par profil et par clé, rafraîchissement forcé possible), `ProfileStock` (clé du profil → stock).
 - `Observation\ObservationService` : saisies ; prix bruts figés dans `observation_prices`, profit recalculé à la lecture (règle de taxe modifiable).
+- `Sales` : `SalesSync` (historique `/v2/commerce/transactions/history/sells` page par page via `Gw2Api::authenticatedPages` ; objets du catalogue seulement ; arrêt à la première page qui contient une vente connue), `SalesRepository` (résumé par matériau, net = quantité × `Fees::net(prix)`, date du dernier relevé).
 - `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, cache 5 min, un appel pour tous les objets manquants).
 
 ## API
@@ -37,11 +38,14 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 | `GET /api/profiles/{slug}/stock?refresh=1` | « Mon stock » : matériaux promouvables possédés, meilleure option, triés par gain ; 409 si la clé est refusée |
 | `GET /api/profiles/{slug}/top?limit=5` | carte gw2-forge du dashboard : options qui rapportent plus que vendre, avec le chemin de la page |
 | `GET`/`POST /api/profiles/{slug}/observations`, `PUT`/`DELETE …/{id}` | saisies de résultats (prix du moment figés, profit réel et prévu) |
+| `GET /api/profiles/{slug}/materials/{id}/sales` | mes ventes réelles du matériau : totaux, 20 plus récentes, `tracked` (droit tradingpost), dernier relevé |
 | `GET /api/profiles/{slug}/materials/{id}/options?quantity=N&promotions=k&mode=` | options pour N exemplaires (503 sans prix) |
 
 ## Commandes
 
 `app:db:migrate`, `app:catalog:import` (appelle l'API GW2), `app:silveress:import`. En dev : `make db` les enchaîne.
+
+`app:sales:sync` : relève les ventes de chaque profil qui a une clé avec le droit tradingpost (toutes les heures par Dagu en prod). Un profil en échec (clé refusée, API indisponible) n'empêche pas les autres ; code de sortie 1 pour l'alerte.
 
 ## Dépendances
 

@@ -148,7 +148,8 @@ observation_prices (observation_id, item_id, role,   -- role : input | output
 sales              (id INTEGER PK  -- id de transaction GW2
                     profile, item_id, quantity, price,  -- prix unitaire brut, en cuivres
                     created, purchased)                 -- dates GW2 (mise en vente, vente)
-profiles_settings  (profile PK, api_key_encrypted, stone_value, crystal_value, price_mode)
+profiles_settings  (profile PK, api_key_encrypted, stone_value, crystal_value, price_mode,
+                    sales_synced_at)                   -- dernier relevé des ventes réussi
 ```
 
 Schéma exact : `migrations/0001_init.sql` (colonnes ajoutées par rapport au schéma ci-dessus : `items.bound`, `recipes.input_item_id/input_quantity/minimum/yield_group`, `recipe_ingredients.position`, `observations.source_ref/crystal_value`).
@@ -179,7 +180,9 @@ Grâce à `observations` + `observation_prices`, sans changer le schéma :
 **Ventes réelles (v1, décidé le 2026-11-27)** : en plus du profit réel théorique calculé à la saisie, l'appli relève `/v2/commerce/transactions/history/sells` (droit `tradingpost`, 90 derniers jours, paginé) pour chaque profil qui a une clé :
 - commande `app:sales:sync`, lancée toutes les heures par Dagu (le job `dagu_jobs` vit dans le rôle Ansible) ; dédoublonnage par l'id de transaction, donc relance sans risque ; l'historique est conservé au-delà de 90 jours ;
 - seules les ventes d'objets présents dans `items` sont gardées (matériaux promouvables + ingrédients) ;
-- affichage v1 : sur le détail d'un matériau, mes ventes récentes (quantité, prix unitaire, net encaissé) ; total vendu par matériau.
+- affichage v1 : sur le détail d'un matériau, mes ventes récentes (quantité, prix unitaire, net encaissé) ; total vendu par matériau. Net = quantité × net d'un exemplaire (taxes de § 4 par exemplaire, comme partout dans l'appli ; une vente à 1 ou 2 c rapporte donc 0) ;
+- relance rapide : l'API renvoie les ventes les plus récentes d'abord, le relevé s'arrête à la première page qui contient une vente déjà en base ; date du dernier relevé réussi gardée (`profiles_settings.sales_synced_at`) et affichée ;
+- une clé refusée ou une API indisponible fait échouer la commande (code 1, alerte Dagu), sans bloquer les autres profils.
 - Rapprocher une vente d'une promotion précise n'est pas fiable (les stocks se mélangent) : les ventes sont affichées par matériau, à côté des promotions, sans lien entre elles.
 - Les achats (`history/buys`) pourront être relevés de la même façon si besoin, pas en v1.
 

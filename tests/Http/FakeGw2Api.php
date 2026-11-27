@@ -36,6 +36,27 @@ final class FakeGw2Api
 
     public static int $accountCalls = 0;
 
+    /**
+     * Ventes du compte (/v2/commerce/transactions/history/sells), les plus
+     * récentes d'abord, servies par pages comme l'API.
+     *
+     * @var list<array{id: int, item_id: int, price: int, quantity: int, created: string, purchased: string}>
+     */
+    public static array $sells = [];
+
+    /** Pages d'historique servies (numéros), pour vérifier l'arrêt anticipé. */
+    public static array $sellPages = [];
+
+    /** Trois ventes : 10 bouts d'os à 120 c, un objet hors catalogue, 5 poussières à 300 c. */
+    public static function defaultSells(): array
+    {
+        return [
+            ['id' => 3003, 'item_id' => 24342, 'price' => 120, 'quantity' => 10, 'created' => '2026-11-26T10:00:00+00:00', 'purchased' => '2026-11-27T08:00:00+00:00'],
+            ['id' => 3002, 'item_id' => 12345, 'price' => 50, 'quantity' => 1, 'created' => '2026-11-25T10:00:00+00:00', 'purchased' => '2026-11-26T08:00:00+00:00'],
+            ['id' => 3001, 'item_id' => 24273, 'price' => 300, 'quantity' => 5, 'created' => '2026-11-24T10:00:00+00:00', 'purchased' => '2026-11-25T08:00:00+00:00'],
+        ];
+    }
+
     /** @param array<string, mixed> $options */
     public function __invoke(string $method, string $url, array $options = []): MockResponse
     {
@@ -48,6 +69,22 @@ final class FakeGw2Api
             ++self::$accountCalls;
 
             return new JsonMockResponse(self::ACCOUNT[$path]);
+        }
+        if ('/v2/commerce/transactions/history/sells' === $path) {
+            $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));
+            if (!isset(self::KEYS[$key])) {
+                return new JsonMockResponse(['text' => 'Invalid access token'], ['http_code' => 401]);
+            }
+            parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
+            $page = (int) ($query['page'] ?? 0);
+            $size = (int) ($query['page_size'] ?? 50);
+            $total = (int) ceil(\count(self::$sells) / $size);
+            if ($page > 0 && $page >= $total) {
+                return new JsonMockResponse(['text' => 'page out of range. Use page values 0 - '.($total - 1).'.'], ['http_code' => 400]);
+            }
+            self::$sellPages[] = $page;
+
+            return new JsonMockResponse(\array_slice(self::$sells, $page * $size, $size), ['response_headers' => ['X-Page-Total' => (string) $total, 'X-Page-Size' => (string) $size]]);
         }
         if (\in_array($path, ['/v2/tokeninfo', '/v2/account'], true)) {
             $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));

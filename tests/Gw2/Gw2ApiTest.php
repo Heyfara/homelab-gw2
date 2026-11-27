@@ -78,4 +78,43 @@ final class Gw2ApiTest extends TestCase
 
         (new Gw2Api($client))->tokenInfo('00000000-0000-0000-0000-00000000000000000000-0000-0000-0000-000000000000');
     }
+
+    public function testParcourtLesPagesAuthentifiees(): void
+    {
+        $urls = [];
+        $client = new MockHttpClient(static function (string $method, string $url) use (&$urls): JsonMockResponse {
+            $urls[] = $url;
+            parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
+
+            return new JsonMockResponse([['id' => (int) $query['page']]], ['response_headers' => ['X-Page-Total' => '3']]);
+        }, 'https://api.guildwars2.com');
+
+        $pages = iterator_to_array((new Gw2Api($client))->authenticatedPages('/v2/commerce/transactions/history/sells', 'CLE'), false);
+
+        self::assertSame([[['id' => 0]], [['id' => 1]], [['id' => 2]]], $pages);
+        self::assertSame('https://api.guildwars2.com/v2/commerce/transactions/history/sells?page=0&page_size=200', $urls[0]);
+    }
+
+    public function testPagesSArreteSiLAppelantSArrete(): void
+    {
+        $calls = 0;
+        $client = new MockHttpClient(static function () use (&$calls): JsonMockResponse {
+            ++$calls;
+
+            return new JsonMockResponse([['id' => $calls]], ['response_headers' => ['X-Page-Total' => '10']]);
+        }, 'https://api.guildwars2.com');
+
+        foreach ((new Gw2Api($client))->authenticatedPages('/v2/commerce/transactions/history/sells', 'CLE') as $page) {
+            break;
+        }
+
+        self::assertSame(1, $calls);
+    }
+
+    public function testHistoriqueVide(): void
+    {
+        $client = new MockHttpClient(new JsonMockResponse([], ['response_headers' => ['X-Page-Total' => '0']]), 'https://api.guildwars2.com');
+
+        self::assertSame([], iterator_to_array((new Gw2Api($client))->authenticatedPages('/v2/commerce/transactions/history/sells', 'CLE'), false));
+    }
 }

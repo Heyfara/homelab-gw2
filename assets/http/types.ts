@@ -167,3 +167,14 @@ export type Observation = {
   /** profit − expectedProfit : chanceux (> 0) ou malchanceux. */
   luck: number
 }
+
+/** Reflète SalesController : ventes réelles d'un matériau. Montants en cuivres. */
+export type Sales = {
+  /** La clé du profil a le droit tradingpost : les ventes sont relevées. */
+  tracked: boolean
+  /** Dernier relevé réussi (app:sales:sync), ISO 8601. */
+  syncedAt: string | null
+  totals: { count: number; quantity: number; gross: number; net: number }
+  /** Les plus récentes d'abord (20 au plus). */
+  sales: { id: number; quantity: number; price: number; net: number; purchased: string }[]
+}

@@ -9,7 +9,7 @@ beforeEach(() => {
   urls.length = 0
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = new URL(String(input), 'http://localhost')
-    urls.push(url)
+    if (url.pathname.endsWith('/options')) urls.push(url)
     if (url.pathname === '/api/profiles/alice/materials/24341/options') {
       const mode = (url.searchParams.get('mode') ?? 'instant') as 'instant' | 'patient'
       return Response.json(longBoneOptions(mode, Number(url.searchParams.get('quantity'))))
@@ -66,7 +66,8 @@ describe('MaterialPage', () => {
   it('propose d’utiliser la quantité du stock', async () => {
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = new URL(String(input), 'http://localhost')
-      urls.push(url)
+      if (url.pathname.endsWith('/options')) urls.push(url)
+      if (!url.pathname.endsWith('/options')) return new Response(null, { status: 404 })
       return Response.json({ ...longBoneOptions('instant', Number(url.searchParams.get('quantity'))), owned: 610, stockFetchedAt: '2026-11-27T19:00:00+00:00' })
     })
     render(<MaterialPage slug="alice" itemId={24341} />)
