@@ -67,4 +67,15 @@ final class Gw2ApiTest extends TestCase
 
         (new Gw2Api($client))->tokenInfo('MAUVAISE');
     }
+
+    /** Clé bien formée mais inconnue de l'API : 400 « invalid key » (vu le 2026-11-27). */
+    public function testCleInconnue(): void
+    {
+        $client = new MockHttpClient(new JsonMockResponse(['text' => 'invalid key'], ['http_code' => 400]), 'https://api.guildwars2.com');
+
+        $this->expectException(InvalidApiKeyException::class);
+        $this->expectExceptionMessage('invalid key');
+
+        (new Gw2Api($client))->tokenInfo('00000000-0000-0000-0000-00000000000000000000-0000-0000-0000-000000000000');
+    }
 }

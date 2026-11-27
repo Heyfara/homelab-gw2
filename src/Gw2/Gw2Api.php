@@ -101,7 +101,10 @@ final readonly class Gw2Api
         if (404 === $status && 'all ids provided are invalid' === ($data['text'] ?? null)) {
             return [];
         }
-        if (null !== $key && \in_array($status, [401, 403], true)) {
+        // Clé mal formée : 401 ; bien formée mais inconnue : 400 « invalid key ».
+        $refused = \in_array($status, [401, 403], true)
+            || (400 === $status && 'invalid key' === strtolower((string) ($data['text'] ?? '')));
+        if (null !== $key && $refused) {
             throw new InvalidApiKeyException(\sprintf('Clé GW2 refusée : %s', \is_string($data['text'] ?? null) ? $data['text'] : 'HTTP '.$status));
         }
         if ($status >= 400) {
