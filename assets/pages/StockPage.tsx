@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { StockMaterial, StockOverview } from '../http/types'
 import { formatCoins, formatGain, formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
+import { Quantity } from '../ui/Quantity'
 
 const SOURCE_LABELS: Record<string, string> = {
   materials: 'stockage de matériaux',
@@ -9,6 +10,7 @@ const SOURCE_LABELS: Record<string, string> = {
   shared: 'inventaire partagé',
   characters: 'sacs des personnages',
   delivery: 'livraisons du comptoir',
+  guild: 'coffre de guilde',
 }
 
 const bestLabel = (m: StockMaterial) => {
@@ -131,7 +133,9 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
                       {m.item.name}
                     </a>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatInt(m.quantity)}</td>
+                  <td className="px-3 py-2 text-right">
+                    <Quantity total={m.quantity} sources={m.sources} />
+                  </td>
                   <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatCoins(m.sellValue)}</td>
                   <td className="px-3 py-2">
                     <span

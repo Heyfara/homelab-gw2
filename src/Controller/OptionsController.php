@@ -62,6 +62,7 @@ final class OptionsController
         return new JsonResponse([
             ...$presenter->comparison($comparison),
             'owned' => $stock?->quantity($itemId),
+            'ownedSources' => null === $stock ? null : (object) ($stock->items[$itemId] ?? []),
             'stockFetchedAt' => $stock?->fetchedAt,
         ]);
     }

@@ -108,6 +108,8 @@ export type OptionsComparison = {
   options: Option[]
   /** Quantité possédée (stock du compte), null sans clé GW2. */
   owned: number | null
+  /** Détail de owned par source (comme StockMaterial.sources). */
+  ownedSources: Record<string, number> | null
   stockFetchedAt: string | null
 }
 
@@ -125,7 +127,7 @@ export type Settings = {
 export type StockMaterial = {
   item: Item
   quantity: number
-  /** Quantité par source : materials, bank, shared, characters, delivery. */
+  /** Quantité par source : materials, bank, shared, characters, delivery, guild (coffres des guildes dirigées). */
   sources: Record<string, number>
   sellValue: number
   best: {

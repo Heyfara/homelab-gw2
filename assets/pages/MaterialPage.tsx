@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useJson } from '../hooks/useJson'
 import type { OptionsComparison, PriceMode } from '../http/types'
-import { formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
 import { OptionCard } from '../ui/OptionCard'
 import { OptionsChart } from '../ui/OptionsChart'
+import { Quantity } from '../ui/Quantity'
 import { SalesPanel } from '../ui/SalesPanel'
 
 const MAX_QUANTITY = 1_000_000
@@ -55,7 +55,10 @@ export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: s
       {data.owned !== null && (
         <p className="flex flex-wrap items-center gap-3 text-sm">
           <span>
-            Tu en as <strong className="tabular-nums">{formatInt(data.owned)}</strong>
+            Tu en as{' '}
+            <strong>
+              <Quantity total={data.owned} sources={data.ownedSources ?? {}} />
+            </strong>
             {data.stockFetchedAt && (
               <span className="text-zinc-500 dark:text-slate-400">
                 {' '}

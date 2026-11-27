@@ -10,7 +10,9 @@ use Psr\Clock\ClockInterface;
 /**
  * Lit le stock d'un compte (docs/spec.md § 3) : stockage de matériaux, banque,
  * inventaire partagé, sacs des personnages, livraisons du comptoir, éclats
- * d'esprit. Une source dont la clé n'a pas le droit est sautée et signalée.
+ * d'esprit, coffres des guildes que le compte dirige (droit guilds facultatif,
+ * utile aux seuls chefs). Une source dont la clé n'a pas le droit est sautée
+ * et signalée.
  * Gardé 5 minutes, sauf rafraîchissement demandé.
  */
 final readonly class StockReader
@@ -82,6 +84,17 @@ final readonly class StockReader
             };
             foreach ($entries as $entry) {
                 $add($source, $entry);
+            }
+        }
+
+        // Coffres des guildes dirigées : lisibles par la seule clé du chef (droit guilds).
+        if (\in_array('guilds', $permissions, true)) {
+            foreach ($this->api->authenticated('/v2/account', $key)['guild_leader'] ?? [] as $guild) {
+                foreach ($this->api->authenticated('/v2/guild/'.rawurlencode((string) $guild).'/stash', $key) as $section) {
+                    foreach ($section['inventory'] ?? [] as $entry) {
+                        $add('guild', $entry);
+                    }
+                }
             }
         }
 

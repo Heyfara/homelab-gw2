@@ -18,6 +18,15 @@ final class FakeGw2Api
     public const array KEYS = [
         'cle-complete' => ['account', 'inventories', 'characters', 'wallet', 'tradingpost', 'unlocks'],
         'cle-partielle' => ['account', 'wallet', 'tradingpost'],
+        // Chef de guilde : droit guilds en plus.
+        'cle-chef' => ['account', 'inventories', 'characters', 'wallet', 'tradingpost', 'guilds'],
+    ];
+
+    /** Coffre de la guilde dirigée par « cle-chef » : 40 bouts d'os, un objet hors catalogue. */
+    public const string GUILD = '4BBB52AA-D768-4FC6-8EDE-C299F2822F0F';
+    public const array GUILD_STASH = [
+        ['upgrade_id' => 55, 'size' => 50, 'coins' => 0, 'note' => '', 'inventory' => [['id' => 24342, 'count' => 25], null, ['id' => 12345, 'count' => 3]]],
+        ['upgrade_id' => 56, 'size' => 50, 'coins' => 0, 'note' => '', 'inventory' => [null, ['id' => 24342, 'count' => 15]]],
     ];
 
     /**
@@ -86,6 +95,15 @@ final class FakeGw2Api
 
             return new JsonMockResponse(\array_slice(self::$sells, $page * $size, $size), ['response_headers' => ['X-Page-Total' => (string) $total, 'X-Page-Size' => (string) $size]]);
         }
+        if ('/v2/guild/'.self::GUILD.'/stash' === $path) {
+            $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));
+            if ('cle-chef' !== $key) {
+                return new JsonMockResponse(['text' => 'access restricted to guild leaders'], ['http_code' => 403]);
+            }
+            ++self::$accountCalls;
+
+            return new JsonMockResponse(self::GUILD_STASH);
+        }
         if (\in_array($path, ['/v2/tokeninfo', '/v2/account'], true)) {
             $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));
             if (!isset(self::KEYS[$key])) {
@@ -94,7 +112,7 @@ final class FakeGw2Api
 
             return new JsonMockResponse('/v2/tokeninfo' === $path
                 ? ['id' => 'x', 'name' => 'gw2.home', 'permissions' => self::KEYS[$key]]
-                : ['id' => 'x', 'name' => 'Alice.1234']);
+                : ['id' => 'x', 'name' => 'Alice.1234'] + (\in_array('guilds', self::KEYS[$key], true) ? ['guild_leader' => [self::GUILD]] : []));
         }
 
         if (str_starts_with($url, 'https://api.guildwars2.com/v2/commerce/listings?')) {

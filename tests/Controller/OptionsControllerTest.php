@@ -110,6 +110,7 @@ final class OptionsControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(610, $data['owned']);
+        self::assertSame(['materials' => 500, 'bank' => 100, 'characters' => 2, 'delivery' => 8], $data['ownedSources']);
         self::assertNotNull($data['stockFetchedAt']);
         // Les 50 poussières du compte ne sont plus à acheter : elles comptent à leur prix de vente (50 × 85).
         $promote = $data['options'][1];
@@ -122,6 +123,7 @@ final class OptionsControllerTest extends WebTestCase
         $data = $this->get('/api/profiles/alice/materials/24342/options?quantity=500');
 
         self::assertNull($data['owned']);
+        self::assertNull($data['ownedSources']);
         self::assertNull($data['stockFetchedAt']);
     }
 }

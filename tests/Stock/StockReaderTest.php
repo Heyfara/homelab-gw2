@@ -51,6 +51,24 @@ final class StockReaderTest extends TestCase
         self::assertSame(120, $stock->spiritShards);
     }
 
+    public function testCoffreDesGuildesDirigees(): void
+    {
+        $stock = $this->reader()->read('alice', 'cle-chef', [...self::ALL, 'guilds']);
+
+        self::assertSame(650, $stock->quantity(24342));
+        self::assertSame(40, $stock->items[24342]['guild']);
+        self::assertSame(0, $stock->quantity(12345));
+        self::assertSame([], $stock->skipped);
+    }
+
+    public function testSansDroitGuildsPasDeCoffreNiDAvertissement(): void
+    {
+        $stock = $this->reader()->read('alice', 'cle-complete', self::ALL);
+
+        self::assertArrayNotHasKey('guild', $stock->items[24342]);
+        self::assertSame([], $stock->skipped, 'droit facultatif : seuls les chefs de guilde en profitent');
+    }
+
     public function testGardeLeStockCinqMinutesSaufRafraichissement(): void
     {
         $cache = new ArrayAdapter();
