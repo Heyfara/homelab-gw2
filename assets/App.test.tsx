@@ -80,7 +80,7 @@ describe('App', () => {
   })
 
   it('ouvre la comparaison des options d’un matériau', async () => {
-    window.history.replaceState(null, '', '/alice/materiau/24341')
+    window.history.replaceState(null, '', '/alice/materiau/24341?quantite=610')
     vi.mocked(fetch).mockImplementation(async (input) => {
       if (String(input) === '/api/profiles') return Response.json(profiles)
       if (String(input).startsWith('/api/profiles/alice/materials/24341/options')) return Response.json(longBoneOptions())
@@ -91,6 +91,7 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: 'Os long' })).toBeTruthy()
     expect(screen.getByRole('article', { name: /Promouvoir/ })).toBeTruthy()
+    expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes('quantity=610'))).toBe(true)
   })
 
   it('ouvre les réglages du profil', async () => {

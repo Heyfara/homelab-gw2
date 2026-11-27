@@ -29,11 +29,17 @@ const remembered = {
   },
 }
 
+/** Quantité passée dans l'adresse (?quantite=610, depuis « Mon stock »). */
+const initialQuantity = () => {
+  const n = Number(new URLSearchParams(window.location.search).get('quantite'))
+  return Number.isInteger(n) && n >= 1 ? n : undefined
+}
+
 /** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements(/:recette), /:profil/materiau/:id (options), /:profil/reglages. */
 export function App() {
   const [path, navigate] = usePath()
   const { profiles, error } = useProfiles()
-  const [slug = null, page = null, recipeId = null] = path.split('/').filter(Boolean)
+  const [slug = null, page = null, recipeId = null] = path.split('?')[0]!.split('/').filter(Boolean)
 
   useEffect(() => {
     const last = remembered.get()
@@ -78,7 +84,7 @@ export function App() {
 
   return (
     <Shell profile={profile} tab={tab} onNavigate={navigate} onChangeProfile={toPicker}>
-      {tab === 'stock' && materialId && <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} />}
+      {tab === 'stock' && materialId && <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} initialQuantity={initialQuantity()} />}
       {tab === 'stock' && !materialId && <p>Rien à afficher pour l’instant.</p>}
       {tab === 'reglages' && <SettingsPage slug={profile.slug} />}
       {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}

@@ -20,10 +20,35 @@ final class FakeGw2Api
         'cle-partielle' => ['account', 'wallet', 'tradingpost'],
     ];
 
+    /**
+     * Compte fictif : 500 + 100 + 2 + 8 = 610 bouts d'os (24342), 50 poussières
+     * scintillantes (24273), 3 pierres philosophales, un objet hors catalogue
+     * (12345), 120 éclats d'esprit.
+     */
+    public const array ACCOUNT = [
+        '/v2/account/materials' => [['id' => 24342, 'category' => 5, 'count' => 500], ['id' => 24273, 'category' => 5, 'count' => 50], ['id' => 12345, 'category' => 5, 'count' => 7]],
+        '/v2/account/bank' => [null, ['id' => 24342, 'count' => 100, 'binding' => 'Account']],
+        '/v2/account/inventory' => [['id' => 20796, 'count' => 3], null],
+        '/v2/characters' => [['name' => 'Perso', 'bags' => [null, ['id' => 8932, 'size' => 20, 'inventory' => [['id' => 24342, 'count' => 2], null]]]]],
+        '/v2/commerce/delivery' => ['coins' => 1500, 'items' => [['id' => 24342, 'count' => 8]]],
+        '/v2/account/wallet' => [['id' => 1, 'value' => 500000], ['id' => 23, 'value' => 120]],
+    ];
+
+    public static int $accountCalls = 0;
+
     /** @param array<string, mixed> $options */
     public function __invoke(string $method, string $url, array $options = []): MockResponse
     {
         $path = (string) parse_url($url, \PHP_URL_PATH);
+        if (isset(self::ACCOUNT[$path])) {
+            $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));
+            if (!isset(self::KEYS[$key])) {
+                return new JsonMockResponse(['text' => 'Invalid access token'], ['http_code' => 401]);
+            }
+            ++self::$accountCalls;
+
+            return new JsonMockResponse(self::ACCOUNT[$path]);
+        }
         if (\in_array($path, ['/v2/tokeninfo', '/v2/account'], true)) {
             $key = substr((string) ($options['normalized_headers']['authorization'][0] ?? ''), \strlen('Authorization: Bearer '));
             if (!isset(self::KEYS[$key])) {

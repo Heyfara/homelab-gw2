@@ -5,6 +5,7 @@ namespace App\Tests\Controller;
 use App\Catalog\CatalogImporter;
 use App\Gw2\Gw2Api;
 use App\Market\PriceMode;
+use App\Profile\ApiKeyVault;
 use App\Profile\ProfileSettings;
 use App\Profile\ProfileSettingsRepository;
 use App\Storage\Database;
@@ -99,5 +100,28 @@ final class OptionsControllerTest extends WebTestCase
         FakeGw2Api::$down = true;
         $this->client->request('GET', '/api/profiles/alice/materials/24342/options?quantity=500');
         self::assertResponseStatusCodeSame(503);
+    }
+
+    public function testAvecUneCleLeStockCompte(): void
+    {
+        self::getContainer()->get(ApiKeyVault::class)->set('alice', 'cle-complete', 'Alice.1234', FakeGw2Api::KEYS['cle-complete'], '2026-11-27T19:00:00+00:00');
+
+        $data = $this->get('/api/profiles/alice/materials/24342/options?quantity=500');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(610, $data['owned']);
+        self::assertNotNull($data['stockFetchedAt']);
+        // Les 50 poussières du compte ne sont plus à acheter : elles comptent à leur prix de vente (50 × 85).
+        $promote = $data['options'][1];
+        self::assertSame([24343], array_map(static fn ($p) => $p['item']['id'], $promote['purchases']));
+        self::assertSame(17000 - 1200 - 50 * 85, $promote['value']['median']);
+    }
+
+    public function testSansCleLeStockEstInconnu(): void
+    {
+        $data = $this->get('/api/profiles/alice/materials/24342/options?quantity=500');
+
+        self::assertNull($data['owned']);
+        self::assertNull($data['stockFetchedAt']);
     }
 }

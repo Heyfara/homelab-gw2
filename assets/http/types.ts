@@ -106,6 +106,9 @@ export type OptionsComparison = {
   /** Index de l'option recommandée. */
   recommended: number
   options: Option[]
+  /** Quantité possédée (stock du compte), null sans clé GW2. */
+  owned: number | null
+  stockFetchedAt: string | null
 }
 
 /** Reflète SettingsPresenter::present() (GET/PUT /api/profiles/{slug}/settings). */

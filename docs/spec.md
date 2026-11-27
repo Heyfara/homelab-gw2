@@ -31,7 +31,7 @@ La réponse s'appuie sur mon stock réel, les prix actuels du comptoir (taxes d�
 | Recettes et ids des objets | Page wiki « Mystic Forge/Material Promotion », oldid 3203734, relevée le 2026-11-27 ; ids via la propriété wiki « Has game id », vérifiés contre `/v2/items` | Statique, `data/recipes.yaml` versionné |
 | Noms FR et icônes des objets | `/v2/items?ids=…&lang=fr` | Commande d'import |
 | Prix et profondeur du carnet | `/v2/commerce/listings` (contient aussi le meilleur ordre et la meilleure offre : `/v2/commerce/prices` est inutile) | Cache 5 min, un appel pour tous les objets manquants |
-| Stock | `/v2/account/materials`, `/v2/account/bank`, `/v2/characters?ids=all` (sacs), `/v2/commerce/delivery` | À l'ouverture + bouton |
+| Stock | `/v2/account/materials`, `/v2/account/bank`, `/v2/account/inventory` (inventaire partagé, ajouté le 2026-11-27), `/v2/characters?ids=all` (sacs), `/v2/commerce/delivery` | Cache 5 min + bouton « rafraîchir » ; source sautée et signalée si la clé n'a pas le droit |
 | Éclats d'esprit | `/v2/account/wallet` (affichage) | Idem |
 | Rendements initiaux | Tableur de Silveress (2014), onglets Common et Fine exportés en CSV | Import unique, `source = silveress-2014` |
 

@@ -87,6 +87,8 @@ export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantit
   quantity,
   mode,
   pricesFetchedAt: '2026-11-27T18:10:00+00:00',
+  owned: null,
+  stockFetchedAt: null,
   recommended: 1,
   options: [
     {

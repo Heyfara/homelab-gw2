@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useJson } from '../hooks/useJson'
 import type { OptionsComparison, PriceMode } from '../http/types'
+import { formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
 import { OptionCard } from '../ui/OptionCard'
 import { OptionsChart } from '../ui/OptionsChart'
@@ -49,6 +50,26 @@ export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: s
         <ItemIcon item={data.material} size="md" />
         {data.material.name}
       </h2>
+
+      {data.owned !== null && (
+        <p className="flex flex-wrap items-center gap-3 text-sm">
+          <span>
+            Tu en as <strong className="tabular-nums">{formatInt(data.owned)}</strong>
+            {data.stockFetchedAt && (
+              <span className="text-zinc-500 dark:text-slate-400">
+                {' '}
+                (stock relevé à {new Date(data.stockFetchedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})
+              </span>
+            )}
+            .
+          </span>
+          {data.owned > 0 && data.owned !== query.quantity && (
+            <button type="button" onClick={() => changeQuantity(String(data.owned))} className="underline">
+              Utiliser mon stock
+            </button>
+          )}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-sm">

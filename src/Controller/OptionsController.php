@@ -8,6 +8,7 @@ use App\Profile\ProfileSettingsRepository;
 use App\Profile\Profiles;
 use App\Promotion\OptionCalculator;
 use App\Promotion\OptionPresenter;
+use App\Stock\ProfileStock;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -31,6 +32,7 @@ final class OptionsController
         ProfileSettingsRepository $settings,
         OptionCalculator $calculator,
         OptionPresenter $presenter,
+        ProfileStock $stocks,
         #[MapQueryParameter] int $quantity,
         #[MapQueryParameter] ?int $promotions = null,
         #[MapQueryParameter] ?string $mode = null,
@@ -50,11 +52,17 @@ final class OptionsController
         $priceMode = null === $mode ? null : (PriceMode::tryFrom($mode) ?? throw new BadRequestHttpException('Mode de prix : instant ou patient.'));
 
         try {
-            $comparison = $calculator->compare($itemId, $quantity, $settings->get($slug), promotions: $promotions, mode: $priceMode);
+            // Avec une clé, les autres ingrédients possédés comptent à leur prix de vente.
+            $stock = $stocks->get($slug);
+            $comparison = $calculator->compare($itemId, $quantity, $settings->get($slug), $stock?->holdings(), $promotions, $priceMode);
         } catch (\RuntimeException|ExceptionInterface $e) {
-            throw new ServiceUnavailableHttpException(null, 'Prix du comptoir indisponibles : '.$e->getMessage(), $e);
+            throw new ServiceUnavailableHttpException(null, 'API GW2 indisponible : '.$e->getMessage(), $e);
         }
 
-        return new JsonResponse($presenter->comparison($comparison));
+        return new JsonResponse([
+            ...$presenter->comparison($comparison),
+            'owned' => $stock?->quantity($itemId),
+            'stockFetchedAt' => $stock?->fetchedAt,
+        ]);
     }
 }

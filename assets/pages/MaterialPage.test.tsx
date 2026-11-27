@@ -62,4 +62,19 @@ describe('MaterialPage', () => {
     const chain = await screen.findByRole('article', { name: /Enchaîner/ })
     expect(chain.textContent).not.toContain('1 fois sur 10')
   })
+
+  it('propose d’utiliser la quantité du stock', async () => {
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = new URL(String(input), 'http://localhost')
+      urls.push(url)
+      return Response.json({ ...longBoneOptions('instant', Number(url.searchParams.get('quantity'))), owned: 610, stockFetchedAt: '2026-11-27T19:00:00+00:00' })
+    })
+    render(<MaterialPage slug="alice" itemId={24341} />)
+
+    expect((await screen.findByText(/Tu en as/)).textContent).toContain('610')
+    fireEvent.click(screen.getByRole('button', { name: 'Utiliser mon stock' }))
+
+    await waitFor(() => expect(urls.at(-1)?.searchParams.get('quantity')).toBe('610'))
+    expect((screen.getByLabelText('Quantité') as HTMLInputElement).value).toBe('610')
+  })
 })

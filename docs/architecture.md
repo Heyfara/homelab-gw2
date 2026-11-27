@@ -21,6 +21,7 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 - `Promotion` : `YieldRepository` (choix des mesures : recette ≥ 30, sinon groupe, sinon minimum), `Simulator` (5 000 tirages, graine dérivée de la recette et de k : résultats stables d'un affichage à l'autre), `RecipePresenter` (JSON).
 - `Promotion\OptionCalculator` : vendre / promouvoir / enchaîner pour N exemplaires (`Valuation` : possédé au prix de vente, manquant au prix d'achat, pierres et cristaux à la valeur du profil). Promouvoir : quantiles de la valeur déduits de ceux de la distribution (valeur croissante). Enchaîner : les deux étapes simulées ensemble, tirage par tirage.
 - `Profile` : `Profiles` (GW2_PROFILES), `ProfileSettingsRepository` (pierres, cristaux, mode de prix), `ApiKeyVault` (clé GW2 chiffrée XChaCha20-Poly1305, clé dérivée d'`APP_SECRET`, liée au profil ; compte et droits en clair). Écritures protégées contre les autres sites (`SameSiteWrites`, comme homelab-dashboard).
+- `Stock` : `StockReader` (matériaux, banque, inventaire partagé, sacs, livraisons, éclats d'esprit ; source sautée si la clé n'a pas le droit ; cache 5 min par profil et par clé, rafraîchissement forcé possible), `ProfileStock` (clé du profil → stock).
 - `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, cache 5 min, un appel pour tous les objets manquants).
 
 ## API
