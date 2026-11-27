@@ -149,3 +149,21 @@ export type StockOverview = {
   materials: StockMaterial[]
   bound: { item: Item; quantity: number }[]
 }
+
+/** Reflète ObservationController::present(). Montants en cuivres. */
+export type Observation = {
+  id: number
+  recipeId: string
+  recipe: { id: string; input: Item; output: Item; inputQuantity: number; minimum: number }
+  promotions: number
+  quantity: number
+  /** Médiane attendue au moment de la saisie. */
+  expectedQuantity: number | null
+  observedAt: string
+  priceMode: PriceMode
+  /** Produits vendus − ingrédients consommés, aux prix figés à la saisie. */
+  profit: number
+  expectedProfit: number
+  /** profit − expectedProfit : chanceux (> 0) ou malchanceux. */
+  luck: number
+}

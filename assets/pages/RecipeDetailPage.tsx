@@ -10,7 +10,17 @@ const MAX_PROMOTIONS = 1000
 const SHORTCUTS = [1, 10, 40, 100]
 
 /** Détail d'une recette : ingrédients et distribution du total pour k promotions. */
-export function RecipeDetailPage({ id, onBack, onCompare }: { id: string; onBack: () => void; onCompare?: (itemId: number) => void }) {
+export function RecipeDetailPage({
+  id,
+  onBack,
+  onCompare,
+  onRecord,
+}: {
+  id: string
+  onBack: () => void
+  onCompare?: (itemId: number) => void
+  onRecord?: (recipeId: string) => void
+}) {
   const [input, setInput] = useState('1')
   const k = Number(input)
   const valid = Number.isInteger(k) && k >= 1 && k <= MAX_PROMOTIONS
@@ -58,11 +68,18 @@ export function RecipeDetailPage({ id, onBack, onCompare }: { id: string; onBack
             </li>
           ))}
         </ul>
-        {onCompare && (
-          <button type="button" onClick={() => onCompare(recipe.input.id)} className="self-start text-sm underline">
-            Vendre ou promouvoir mes {recipe.input.name} ? →
-          </button>
-        )}
+        <div className="flex flex-wrap gap-4 text-sm">
+          {onCompare && (
+            <button type="button" onClick={() => onCompare(recipe.input.id)} className="underline">
+              Vendre ou promouvoir mes {recipe.input.name} ? →
+            </button>
+          )}
+          {onRecord && (
+            <button type="button" onClick={() => onRecord(recipe.id)} className="underline">
+              Saisir un résultat →
+            </button>
+          )}
+        </div>
       </header>
 
       <section className="flex flex-col gap-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800">

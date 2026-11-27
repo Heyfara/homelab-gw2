@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import type { Profile } from '../http/types'
 
-export type Tab = 'stock' | 'rendements' | 'reglages'
+export type Tab = 'stock' | 'rendements' | 'promotions' | 'reglages'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'stock', label: 'Mon stock' },
   { id: 'rendements', label: 'Rendements' },
+  { id: 'promotions', label: 'Mes promotions' },
   { id: 'reglages', label: 'Réglages' },
 ]
 

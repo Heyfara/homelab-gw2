@@ -22,6 +22,7 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 - `Promotion\OptionCalculator` : vendre / promouvoir / enchaîner pour N exemplaires (`Valuation` : possédé au prix de vente, manquant au prix d'achat, pierres et cristaux à la valeur du profil). Promouvoir : quantiles de la valeur déduits de ceux de la distribution (valeur croissante). Enchaîner : les deux étapes simulées ensemble, tirage par tirage.
 - `Profile` : `Profiles` (GW2_PROFILES), `ProfileSettingsRepository` (pierres, cristaux, mode de prix), `ApiKeyVault` (clé GW2 chiffrée XChaCha20-Poly1305, clé dérivée d'`APP_SECRET`, liée au profil ; compte et droits en clair). Écritures protégées contre les autres sites (`SameSiteWrites`, comme homelab-dashboard).
 - `Stock` : `StockOverview` (« Mon stock » : carnets de tout le catalogue en un appel, puis une comparaison par matériau), `StockReader` (matériaux, banque, inventaire partagé, sacs, livraisons, éclats d'esprit ; source sautée si la clé n'a pas le droit ; cache 5 min par profil et par clé, rafraîchissement forcé possible), `ProfileStock` (clé du profil → stock).
+- `Observation\ObservationService` : saisies ; prix bruts figés dans `observation_prices`, profit recalculé à la lecture (règle de taxe modifiable).
 - `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, cache 5 min, un appel pour tous les objets manquants).
 
 ## API
@@ -35,6 +36,7 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 | `PUT`/`DELETE /api/profiles/{slug}/api-key` | clé GW2 : vérifiée par `/v2/tokeninfo` avant d'être enregistrée ; droits manquants signalés |
 | `GET /api/profiles/{slug}/stock?refresh=1` | « Mon stock » : matériaux promouvables possédés, meilleure option, triés par gain ; 409 si la clé est refusée |
 | `GET /api/profiles/{slug}/top?limit=5` | carte gw2-forge du dashboard : options qui rapportent plus que vendre, avec le chemin de la page |
+| `GET`/`POST /api/profiles/{slug}/observations`, `PUT`/`DELETE …/{id}` | saisies de résultats (prix du moment figés, profit réel et prévu) |
 | `GET /api/profiles/{slug}/materials/{id}/options?quantity=N&promotions=k&mode=` | options pour N exemplaires (503 sans prix) |
 
 ## Commandes

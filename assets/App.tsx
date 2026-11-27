@@ -4,6 +4,7 @@ import { useProfiles } from './hooks/useProfiles'
 import { ProfilePicker } from './layout/ProfilePicker'
 import { Shell } from './layout/Shell'
 import { MaterialPage } from './pages/MaterialPage'
+import { ObservationsPage } from './pages/ObservationsPage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipesPage } from './pages/RecipesPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -79,7 +80,7 @@ export function App() {
     )
   }
 
-  const tab = page === 'rendements' ? 'rendements' : page === 'reglages' ? 'reglages' : 'stock'
+  const tab = page === 'rendements' || page === 'promotions' || page === 'reglages' ? page : 'stock'
   const materialId = page === 'materiau' && recipeId && /^\d+$/.test(recipeId) ? Number(recipeId) : null
   const base = `/${profile.slug}/rendements`
 
@@ -94,12 +95,16 @@ export function App() {
         />
       )}
       {tab === 'reglages' && <SettingsPage slug={profile.slug} />}
+      {tab === 'promotions' && (
+        <ObservationsPage slug={profile.slug} initialRecipe={new URLSearchParams(window.location.search).get('recette') ?? undefined} />
+      )}
       {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}
       {tab === 'rendements' && recipeId && <RecipeDetailPage
           key={recipeId}
           id={recipeId}
           onBack={() => navigate(base)}
           onCompare={(itemId) => navigate(`/${profile.slug}/materiau/${itemId}`)}
+          onRecord={(id) => navigate(`/${profile.slug}/promotions?recette=${id}`)}
         />}
     </Shell>
   )

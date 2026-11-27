@@ -118,6 +118,8 @@ Quand je saisis un résultat (« 3 promotions → 52 fioles »), l'appli enregis
 
 Les prix étant figés à la saisie, le profit d'une promotion ne bouge plus quand le marché change.
 
+Précisions (2026-11-27) : après coup, tout ingrédient consommé était possédé ; le profit réel et le profit prévu comptent donc **tous** les ingrédients au prix de vente net du moment (mode de prix de la saisie), pierres et cristaux à la valeur réglée au moment de la saisie. L'écart vaut ainsi (obtenu − médiane) × prix net du produit. La quantité prévue (médiane) est aussi enregistrée (`observations.expected_quantity`). Quantité acceptée : entre le minimum garanti × k et la quantité de départ × k. Corriger une saisie garde ses prix d'origine.
+
 ## 5. Écrans
 
 1. **Mon stock** (accueil) : tous les matériaux promouvables que je possède, triés par gain de la meilleure option. Pour chacun : quantité, valeur à la vente, meilleure option, gain médian, pastille (vendre / promouvoir / enchaîner).

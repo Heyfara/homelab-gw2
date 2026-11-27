@@ -1,4 +1,4 @@
-import type { Distribution, OptionsComparison, Prices, Recipe, StockOverview } from './http/types'
+import type { Distribution, Observation, OptionsComparison, Prices, Recipe, StockOverview } from './http/types'
 
 const item = (id: number, name: string, tier: number | null) => ({ id, name, icon: `https://render/${id}.png`, tier })
 
@@ -147,3 +147,17 @@ export const stockOverview: StockOverview = {
   ],
   bound: [{ item: icon(20796, 'Pierre philosophale', null), quantity: 3 }],
 }
+
+export const observation = (id: number, quantity: number, luck: number): Observation => ({
+  id,
+  recipeId: woolRecipe.id,
+  recipe: { id: woolRecipe.id, input: woolRecipe.input, output: woolRecipe.output, inputQuantity: 250, minimum: 40 },
+  promotions: 1,
+  quantity,
+  expectedQuantity: 76,
+  observedAt: '2026-11-27T20:00:00+00:00',
+  priceMode: 'instant',
+  profit: -500 + luck,
+  expectedProfit: -500,
+  luck,
+})

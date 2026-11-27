@@ -109,4 +109,23 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/alice/reglages')
     expect(await screen.findByRole('heading', { name: 'Clé GW2' })).toBeTruthy()
   })
+
+  it('ouvre la saisie préremplie depuis le détail d’une recette', async () => {
+    window.history.replaceState(null, '', '/alice/rendements/jute-scrap-to-wool-scrap')
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = String(input)
+      if (url === '/api/profiles') return Response.json(profiles)
+      if (url === '/api/recipes') return Response.json([woolRecipe])
+      if (url === '/api/profiles/alice/observations') return Response.json([])
+      if (url.startsWith('/api/recipes/jute-scrap-to-wool-scrap'))
+        return Response.json({ recipe: woolRecipe, distribution: { ...woolRecipe.yield, promotions: 1, histogram: [] }, prices: null, pricesError: null })
+      return new Response(null, { status: 404 })
+    })
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Saisir un résultat/ }))
+
+    expect(window.location.pathname).toBe('/alice/promotions')
+    expect(((await screen.findByLabelText('Recette')) as HTMLSelectElement).value).toBe('jute-scrap-to-wool-scrap')
+  })
 })
