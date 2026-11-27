@@ -19,7 +19,8 @@ describe('StockPage', () => {
     render(<StockPage slug="alice" onOpen={onOpen} onSettings={() => {}} />)
 
     const row = await screen.findByRole('row', { name: /Os long/ })
-    expect(row.textContent).toContain('Promouvoir ×20 → Os ancien')
+    expect(within(row).getByText('Promouvoir en Os ancien')).toBeTruthy()
+    expect(within(row).getByText(/^20 promotions · utilise 1\s000 · donne ~412$/)).toBeTruthy()
     expect(row.textContent).toContain('+1 or 63 a 89 c')
     expect(within(screen.getByRole('row', { name: /Chute de jute/ })).getByText('Vendre')).toBeTruthy()
     expect(screen.getByText(/Gain possible/).textContent).toContain('+1 or 63 a 89 c')

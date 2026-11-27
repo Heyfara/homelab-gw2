@@ -31,6 +31,10 @@ final readonly class Option
         public int $unfilled,
         /** Son p10 est sous « vendre » : on peut y perdre. */
         public bool $riskierThanSelling,
+        /** Exemplaires du matériau de départ utilisés (vendus, ou promus k × départ). */
+        public int $inputUsed = 0,
+        /** Exemplaires du produit final obtenus (enchaîner : ceux de la 2de étape). */
+        public ?Range $outputQuantity = null,
     ) {
     }
 

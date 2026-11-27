@@ -76,11 +76,15 @@ final class OptionCalculatorTest extends TestCase
         $sell = self::option($c->options, 'sell');
         self::assertSame(500 * Fees::net(100), $sell->value->median);
         self::assertSame(0, $sell->gain->median);
+        self::assertSame(500, $sell->inputUsed);
+        self::assertNull($sell->outputQuantity);
 
         // 10 promotions : 200 éclats vendus 17 000, achats 10 éclats (catalyseur) + 50 poussières = 7 200.
         $promote = self::option($c->options, 'promote');
         self::assertSame(['bone-chip-to-bone-shard'], $promote->recipes);
         self::assertSame(10, $promote->promotions);
+        self::assertSame(500, $promote->inputUsed);
+        self::assertSame(200, $promote->outputQuantity?->median);
         self::assertSame(17000 - 7200, $promote->value->median);
         self::assertSame(17000 - 7200 - 42500, $promote->gain->median);
         self::assertSame([[self::SHARD, 10, 1200], [self::SHIMMERING, 50, 6000]], array_map(static fn ($p) => [$p->itemId, $p->quantity, $p->cost], $promote->purchases));
@@ -90,6 +94,8 @@ final class OptionCalculatorTest extends TestCase
         $chain = self::option($c->options, 'chain');
         self::assertSame(['bone-chip-to-bone-shard', 'bone-shard-to-bone'], $chain->recipes);
         self::assertSame(4, $chain->secondPromotions?->median);
+        self::assertSame(500, $chain->inputUsed);
+        self::assertSame(80, $chain->outputQuantity?->median, 'produit final : os');
         self::assertSame(6800 - 7200 - 2880, $chain->value->median);
 
         self::assertSame('sell', $c->recommended()->kind);

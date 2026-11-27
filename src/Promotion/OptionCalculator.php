@@ -56,7 +56,7 @@ final readonly class OptionCalculator
         $valuation = new Valuation($this->catalog, $books, $mode, $settings);
 
         [$sellTotal, $sellUnfilled] = $valuation->sell($itemId, $quantity);
-        $options = [new Option('sell', [], 0, true, null, Range::exact($sellTotal), Range::exact(0), null, [], [], $sellUnfilled, false)];
+        $options = [new Option('sell', [], 0, true, null, Range::exact($sellTotal), Range::exact(0), null, [], [], $sellUnfilled, false, $quantity)];
 
         foreach ($firsts as $first) {
             $k = $promotions ?? intdiv($quantity, $first->inputQuantity);
@@ -84,6 +84,8 @@ final readonly class OptionCalculator
                 $stage1['purchases'], $stage1['bound'],
                 $stage1['unfilled'] + $valuation->sell($first->output->id, $totals->median)[1],
                 $value->p10 < $sellTotal,
+                $k * $first->inputQuantity,
+                new Range($totals->p10, $totals->median, $totals->p90),
             );
 
             foreach ($chains[$first->id] as $second) {
@@ -164,6 +166,7 @@ final readonly class OptionCalculator
         $stages = [];
         $results = [];
         $counts = [];
+        $outputs = [];
         for ($draw = 0; $draw < $draws; ++$draw) {
             $t1 = 0;
             for ($i = 0; $i < $k; ++$i) {
@@ -182,9 +185,11 @@ final readonly class OptionCalculator
                 + $valuation->sell($first->output->id, $t1 - $k2 * $second->inputQuantity)[0]
                 - $fixed - $stages[$k2]['cost'];
             $counts[] = $k2;
+            $outputs[] = $t2;
         }
         sort($results);
         sort($counts);
+        sort($outputs);
 
         $value = Range::of($results);
         $second2 = Range::of($counts);
@@ -195,6 +200,8 @@ final readonly class OptionCalculator
             self::merge([...$stage1['purchases'], ...$median['purchases']]), self::merge([...$stage1['bound'], ...$median['bound']]),
             $stage1['unfilled'] + $median['unfilled'],
             $value->p10 < $sellTotal,
+            $k * $first->inputQuantity,
+            Range::of($outputs),
         );
     }
 

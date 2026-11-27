@@ -122,7 +122,7 @@ Précisions (2026-11-27) : après coup, tout ingrédient consommé était possé
 
 ## 5. Écrans
 
-1. **Mon stock** (accueil) : tous les matériaux promouvables que je possède, triés par gain de la meilleure option. Pour chacun : quantité, valeur à la vente, meilleure option, gain médian, pastille (vendre / promouvoir / enchaîner).
+1. **Mon stock** (accueil) : tous les matériaux promouvables que je possède, triés par gain de la meilleure option. Pour chacun : quantité, valeur à la vente, meilleure option, gain médian, pastille (vendre / promouvoir / enchaîner). Libellé d'une option : « Promouvoir en <produit> », puis « 25 promotions · utilise 6 250 · donne ~1 150 » (une promotion = un passage à la Forge ; quantité obtenue en médiane), décidé le 2026-11-27 : « Promouvoir ×25 » se lisait comme 25 exemplaires.
 2. **Détail d'un matériau** : quantité modifiable, nombre de promotions modifiable, les 3 options détaillées, mode immédiat/patient, liste d'achats, graphique de la distribution simulée, nombre de mesures derrière l'estimation.
 3. **Toutes les recettes** : la même chose sans stock (comme gw2lunchbox), pour repérer des promotions rentables même avec des achats.
 4. **Saisir un résultat** : recette, nombre de promotions, quantité totale obtenue. Accessible depuis le détail (préremplie) et depuis un bouton général. Liste de mes saisies, modifiables et supprimables.

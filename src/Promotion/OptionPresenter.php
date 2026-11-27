@@ -56,6 +56,8 @@ final readonly class OptionPresenter
             'bound' => array_map($purchase, $o->bound),
             'unfilled' => $o->unfilled,
             'riskierThanSelling' => $o->riskierThanSelling,
+            'inputUsed' => $o->inputUsed,
+            'outputQuantity' => $range($o->outputQuantity),
         ];
     }
 }

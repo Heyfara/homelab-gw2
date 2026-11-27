@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { StockMaterial, StockOverview } from '../http/types'
 import { formatCoins, formatGain, formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
+import { optionSummary } from '../ui/optionTitle'
 import { Quantity } from '../ui/Quantity'
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -14,14 +15,14 @@ const SOURCE_LABELS: Record<string, string> = {
 }
 
 const bestLabel = (m: StockMaterial) => {
-  const outputs = m.best.outputs.map((o) => o.name).join(' → ')
+  const outputs = m.best.outputs.map((o) => o.name)
   switch (m.best.kind) {
     case 'sell':
       return 'Vendre'
     case 'promote':
-      return `Promouvoir ×${m.best.promotions} → ${outputs}`
+      return `Promouvoir en ${outputs[0]}`
     case 'chain':
-      return `Enchaîner → ${outputs}`
+      return `Enchaîner → ${outputs.join(' → ')}`
   }
 }
 
@@ -144,6 +145,7 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
                       {bestLabel(m)}
                     </span>
                     {m.best.riskierThanSelling && m.best.gain > 0 && <span className="ml-2 text-xs text-amber-700 dark:text-amber-400">⚠ risqué</span>}
+                    {optionSummary(m.best) && <p className="mt-1 text-xs text-zinc-500 dark:text-slate-400">{optionSummary(m.best)}</p>}
                   </td>
                   <td className="px-3 py-2 text-right font-semibold whitespace-nowrap tabular-nums text-zinc-900 dark:text-slate-100">
                     {m.best.gain === 0 ? '—' : formatGain(m.best.gain)}

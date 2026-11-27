@@ -1,12 +1,12 @@
 import type { Option, OptionsComparison } from '../http/types'
 import { formatCoins, formatGain, formatInt } from './format'
 import { ItemIcon } from './ItemIcon'
-import { optionTitle } from './optionTitle'
+import { optionSummary, optionTitle } from './optionTitle'
 
 export function OptionCard({ option: o, comparison, recommended }: { option: Option; comparison: OptionsComparison; recommended: boolean }) {
   const title = optionTitle(o, comparison)
   const titleId = `option-${comparison.options.indexOf(o)}`
-  const second = o.secondPromotions
+  const summary = o.available ? optionSummary({ ...o, outputQuantity: o.outputQuantity?.median ?? null }) : null
 
   return (
     <article
@@ -19,6 +19,7 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
         </h3>
         {recommended && <span className="rounded bg-(--color-yield) px-2 py-0.5 text-xs font-medium text-white">Recommandé</span>}
       </header>
+      {summary && <p className="-mt-2 text-sm text-zinc-500 dark:text-slate-400">{summary}</p>}
 
       {!o.available ? (
         <p className="text-sm">{o.unavailableReason}</p>
@@ -44,14 +45,6 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
                 {formatCoins(o.value.p10)} à {formatCoins(o.value.p90)}
                 <span className="text-zinc-500 dark:text-slate-400"> (8 fois sur 10)</span>
               </dd>
-              {second && (
-                <>
-                  <dt className="text-zinc-500 dark:text-slate-400">Promotions</dt>
-                  <dd>
-                    {o.promotions}, puis {second.p10 === second.p90 ? second.median : `${second.p10} à ${second.p90}`} promotions
-                  </dd>
-                </>
-              )}
             </dl>
           )}
 

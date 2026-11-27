@@ -26,6 +26,8 @@ describe('MaterialPage', () => {
     const recommended = await screen.findByRole('article', { name: /Promouvoir/ })
     expect(within(recommended).getByText('Recommandé')).toBeTruthy()
     expect(within(recommended).getByTestId('gain-median').textContent).toBe('+8 or 40 a 28 c')
+    expect(within(recommended).getByRole('heading').textContent).toBe('Promouvoir en Os ancien')
+    expect(within(recommended).getByText(/^20 promotions · utilise 1\s000 · donne ~408$/)).toBeTruthy()
     expect(recommended.textContent).toContain('100 × Os ancien')
     expect(recommended.textContent).toContain('500 × Pierre philosophale')
     expect(screen.getByRole('article', { name: /Vendre/ }).textContent).toContain('13 or 67 a 9 c')
@@ -51,7 +53,7 @@ describe('MaterialPage', () => {
     const chain = screen.getByRole('article', { name: /Enchaîner/ })
     expect(chain.textContent).toContain('1 fois sur 10')
     expect(chain.textContent).toContain('12 exemplaires')
-    expect(chain.textContent).toContain('puis 3 à 4 promotions')
+    expect(within(chain).getByText('3 puis 3 à 4 promotions · utilise 150 · donne ~62')).toBeTruthy()
   })
 
   it('pas d’avertissement de risque pour une option qui perd déjà en médiane', async () => {

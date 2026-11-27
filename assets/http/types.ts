@@ -95,6 +95,10 @@ export type Option = {
   bound: Purchase[]
   unfilled: number
   riskierThanSelling: boolean
+  /** Exemplaires du matériau de départ utilisés (promotions × quantité de départ ; vendre : tous). */
+  inputUsed: number
+  /** Exemplaires du produit final obtenus (enchaîner : ceux de la 2de étape). */
+  outputQuantity: ValueRange | null
 }
 
 /** GET /api/profiles/{slug}/materials/{id}/options (OptionPresenter::comparison). */
@@ -135,6 +139,10 @@ export type StockMaterial = {
     recipes: string[]
     outputs: Item[]
     promotions: number
+    secondPromotions: ValueRange | null
+    inputUsed: number
+    /** Médiane du produit final obtenu. */
+    outputQuantity: number | null
     value: number
     gain: number
     riskierThanSelling: boolean

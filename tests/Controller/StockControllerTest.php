@@ -74,6 +74,8 @@ final class StockControllerTest extends WebTestCase
         self::assertContains($chips['best']['kind'], ['promote', 'chain']);
         self::assertSame('Bone Shard', $chips['best']['outputs'][0]['name']);
         self::assertGreaterThan(0, $chips['best']['gain']);
+        self::assertSame(600, $chips['best']['inputUsed'], '12 promotions de 50');
+        self::assertGreaterThan(0, $chips['best']['outputQuantity']);
         self::assertSame(610 * 85, $chips['sellValue']);
 
         // 50 poussières : pas assez pour une promotion (250) → vendre.

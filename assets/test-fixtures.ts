@@ -95,7 +95,7 @@ export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantit
     {
       kind: 'sell', recipes: [], promotions: 0, available: true, unavailableReason: null,
       value: { p10: 136709, median: 136709, p90: 136709 }, gain: { p10: 0, median: 0, p90: 0 },
-      secondPromotions: null, purchases: [], bound: [], unfilled: 0, riskierThanSelling: false,
+      secondPromotions: null, purchases: [], bound: [], unfilled: 0, riskierThanSelling: false, inputUsed: quantity, outputQuantity: null,
     },
     {
       kind: 'promote', recipes: [{ id: 'large-bone-to-ancient-bone', input: longBone, output: ancientBone, inputQuantity: 50 }],
@@ -104,7 +104,7 @@ export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantit
       secondPromotions: null,
       purchases: [{ item: ancientBone, quantity: 100, cost: 186100 }, { item: bone(24277, 'Tas de poussière cristalline', 6), quantity: 500, cost: 548461 }],
       bound: [{ item: bone(20796, 'Pierre philosophale', null), quantity: 500, cost: 0 }],
-      unfilled: 0, riskierThanSelling: false,
+      unfilled: 0, riskierThanSelling: false, inputUsed: quantity, outputQuantity: { p10: quantity * 2 / 5, median: quantity * 2 / 5 + 8, p90: quantity / 2 },
     },
   ],
 })
@@ -124,6 +124,7 @@ export const boneChipOptions: OptionsComparison = {
       kind: 'chain', recipes: [], promotions: 3, available: true, unavailableReason: null,
       value: { p10: -12738, median: 500, p90: 3919 }, gain: { p10: -12828, median: 410, p90: 3829 },
       secondPromotions: { p10: 3, median: 3, p90: 4 }, purchases: [], bound: [], unfilled: 12, riskierThanSelling: true,
+      inputUsed: 150, outputQuantity: { p10: 50, median: 62, p90: 70 },
     },
   ],
 }
@@ -139,11 +140,11 @@ export const stockOverview: StockOverview = {
   materials: [
     {
       item: icon(24341, 'Os long', 5), quantity: 1000, sources: { materials: 1000 }, sellValue: 28000,
-      best: { kind: 'promote', recipes: ['large-bone-to-ancient-bone'], outputs: [icon(24358, 'Os ancien', 6)], promotions: 20, value: 44389, gain: 16389, riskierThanSelling: false },
+      best: { kind: 'promote', recipes: ['large-bone-to-ancient-bone'], outputs: [icon(24358, 'Os ancien', 6)], promotions: 20, secondPromotions: null, inputUsed: 1000, outputQuantity: 412, value: 44389, gain: 16389, riskierThanSelling: false },
     },
     {
       item: icon(19718, 'Chute de jute', 1), quantity: 2500, sources: { materials: 2500 }, sellValue: 7500,
-      best: { kind: 'sell', recipes: [], outputs: [], promotions: 0, value: 7500, gain: 0, riskierThanSelling: false },
+      best: { kind: 'sell', recipes: [], outputs: [], promotions: 0, secondPromotions: null, inputUsed: 2500, outputQuantity: null, value: 7500, gain: 0, riskierThanSelling: false },
     },
   ],
   bound: [{ item: icon(20796, 'Pierre philosophale', null), quantity: 3 }],
