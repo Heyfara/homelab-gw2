@@ -29,7 +29,7 @@ test-front: ## Tests front (vitest) et vérification des types
 
 lint: ## Vérifie le conteneur Symfony et les YAML
 	$(PHP) bin/console lint:container
-	$(PHP) bin/console lint:yaml config
+	$(PHP) bin/console lint:yaml config data
 
 build: ## Construit l'image de prod en local
 	docker build --target prod -t homelab-gw2:local .

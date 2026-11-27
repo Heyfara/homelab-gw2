@@ -33,7 +33,7 @@ jobs:
       - name: Lint Symfony
         run: |
           bin/console lint:container
-          bin/console lint:yaml config
+          bin/console lint:yaml config data
 
       - name: Tests front
         run: |

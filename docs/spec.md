@@ -28,8 +28,8 @@ La réponse s'appuie sur mon stock réel, les prix actuels du comptoir (taxes d�
 
 | Donnée | Source | Rafraîchissement |
 |---|---|---|
-| Recettes | Page wiki « Mystic Forge/Material Promotion », oldid 3203734, relevée le 2026-11-27 | Statique, fichier versionné |
-| Identifiants et noms FR des objets | `/v2/items?ids=…&lang=fr`, résolus une fois depuis les noms anglais | Commande d'import |
+| Recettes et ids des objets | Page wiki « Mystic Forge/Material Promotion », oldid 3203734, relevée le 2026-11-27 ; ids via la propriété wiki « Has game id », vérifiés contre `/v2/items` | Statique, `data/recipes.yaml` versionné |
+| Noms FR et icônes des objets | `/v2/items?ids=…&lang=fr` | Commande d'import |
 | Prix | `/v2/commerce/prices` (meilleur ordre d'achat / meilleure offre de vente) | Cache 5 min |
 | Profondeur du carnet | `/v2/commerce/listings` | Cache 5 min |
 | Stock | `/v2/account/materials`, `/v2/account/bank`, `/v2/characters?ids=all` (sacs), `/v2/commerce/delivery` | À l'ouverture + bouton |
@@ -135,7 +135,7 @@ sales              (id INTEGER PK  -- id de transaction GW2
 profiles_settings  (profile PK, api_key_encrypted, stone_value, price_mode)
 ```
 
-- Les recettes sont décrites dans un fichier versionné (`data/recipes.yaml`) et importées par une commande. Le dépôt reste la référence, relue en PR.
+- Les recettes sont décrites dans un fichier versionné (`data/recipes.yaml` : 16 familles, 101 matériaux, 84 recettes, ids GW2 compris) et importées par une commande. Le dépôt reste la référence, relue en PR ; le chargeur refuse toute incohérence (objet inconnu, id en double, produit absent des ingrédients…). Identifiant d'une recette : `<départ>-to-<produit>` (ex. `iron-ore-to-platinum-ore`). Palier d'une recette = palier du produit − 1 (le fer sert aux paliers 2 et 3).
 - Les observations de Silveress sont importées une fois depuis les CSV par une commande ; les CSV restent dans le dépôt pour pouvoir rejouer l'import.
 - Une observation peut regrouper plusieurs promotions (« 10 promotions → 192 »). Elle sert à la moyenne et au profit réel ; seules les observations à 1 promotion servent à la distribution (décidé le 2026-11-27).
 - Les prix bruts sont stockés (pas les nets) : on peut recalculer les profits si la règle de taxe change.
