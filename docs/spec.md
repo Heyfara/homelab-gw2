@@ -30,8 +30,7 @@ La réponse s'appuie sur mon stock réel, les prix actuels du comptoir (taxes d�
 |---|---|---|
 | Recettes et ids des objets | Page wiki « Mystic Forge/Material Promotion », oldid 3203734, relevée le 2026-11-27 ; ids via la propriété wiki « Has game id », vérifiés contre `/v2/items` | Statique, `data/recipes.yaml` versionné |
 | Noms FR et icônes des objets | `/v2/items?ids=…&lang=fr` | Commande d'import |
-| Prix | `/v2/commerce/prices` (meilleur ordre d'achat / meilleure offre de vente) | Cache 5 min |
-| Profondeur du carnet | `/v2/commerce/listings` | Cache 5 min |
+| Prix et profondeur du carnet | `/v2/commerce/listings` (contient aussi le meilleur ordre et la meilleure offre : `/v2/commerce/prices` est inutile) | Cache 5 min, un appel pour tous les objets manquants |
 | Stock | `/v2/account/materials`, `/v2/account/bank`, `/v2/characters?ids=all` (sacs), `/v2/commerce/delivery` | À l'ouverture + bouton |
 | Éclats d'esprit | `/v2/account/wallet` (affichage) | Idem |
 | Rendements initiaux | Tableur de Silveress (2014), onglets Common et Fine exportés en CSV | Import unique, `source = silveress-2014` |
@@ -76,6 +75,8 @@ Taxes : toute vente paie 5 % de frais d'annonce + 10 % de frais de change, y com
 Relevé en jeu le 2026-11-27 : objet à 130 c → annonce 7 c + change 13 c, net 110 c. Les montants sont toujours des cuivres entiers (affichés « X or Y a Z c », 1 a = 100 c, 1 or = 100 a). **Arrondi (tranché le 2026-11-27)** : chaque frais est calculé séparément, arrondi au plus proche (0,5 → vers le haut), avec un minimum de 1 c. Exemples pour les tests unitaires : 2 c → 1 + 1, net 0 ; 3 c → 1 + 1, net 1 ; 10 c → 1 (0,5) + 1, net 8 ; 14 c → 1 (0,7) + 1 (1,4), net 12 ; 104 c → 5 (5,2) + 10, net 89 ; 130 c → 7 (6,5) + 13, net 110. Sur les objets bon marché, le taux réel dépasse donc nettement 15 %. Calcul fait par objet unitaire, puis multiplié.
 
 Les deux modes sont affichés côte à côte.
+
+Cas limites (décidés le 2026-11-27) : vente patiente sans offre de vente → au prix du meilleur ordre d'achat ; achat patient sans ordre d'achat → achat immédiat ; vente immédiate plus grosse que le carnet → la part non vendable est signalée. Objets liés au compte (pierre, cristal) : pas de prix. API injoignable : la recette reste affichée, sans prix, avec un message.
 
 **Profondeur du carnet :** vendre 400 exemplaires vide les premiers ordres d'achat. Le produit de vente est calculé en descendant le carnet (`/v2/commerce/listings`), pas en multipliant par le meilleur prix. Même chose pour les achats.
 

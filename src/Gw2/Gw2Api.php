@@ -32,6 +32,30 @@ final readonly class Gw2Api
     }
 
     /**
+     * Carnets d'ordres. Un id absent du comptoir (objet lié au compte) est
+     * simplement absent du résultat.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, array{buys: list<array{0: int, 1: int}>, sells: list<array{0: int, 1: int}>}> par id
+     */
+    public function listings(array $ids): array
+    {
+        $books = [];
+        foreach (array_chunk($ids, self::PAGE) as $chunk) {
+            foreach ($this->get('/v2/commerce/listings', ['ids' => implode(',', $chunk)]) as $book) {
+                $levels = static fn (array $side): array => array_map(
+                    static fn (array $level): array => [(int) $level['unit_price'], (int) $level['quantity']],
+                    $side,
+                );
+                $books[$book['id']] = ['buys' => $levels($book['buys']), 'sells' => $levels($book['sells'])];
+            }
+        }
+
+        return $books;
+    }
+
+    /**
      * @param array<string, string> $query
      *
      * @return array<mixed>
@@ -41,6 +65,10 @@ final readonly class Gw2Api
         $response = $this->gw2Client->request('GET', $path, ['query' => $query]);
         $status = $response->getStatusCode();
         $data = $response->toArray(false);
+        // 206 : une partie des ids est invalide ; 404 « all ids provided are invalid » : aucun.
+        if (404 === $status && 'all ids provided are invalid' === ($data['text'] ?? null)) {
+            return [];
+        }
         if ($status >= 400) {
             throw new \RuntimeException(\sprintf('API GW2 %s : HTTP %d, %s', $path, $status, \is_string($data['text'] ?? null) ? $data['text'] : 'sans détail'));
         }

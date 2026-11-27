@@ -1,4 +1,4 @@
-import type { Distribution, Recipe } from './http/types'
+import type { Distribution, Prices, Recipe } from './http/types'
 
 const item = (id: number, name: string, tier: number | null) => ({ id, name, icon: `https://render/${id}.png`, tier })
 
@@ -61,3 +61,18 @@ export const distribution = (promotions: number): Distribution => ({
     { from: 88 * promotions, to: 92 * promotions, count: 1000 },
   ],
 })
+
+const price = (b: number, a: number, sellInstant: number, sellPatient: number) => ({
+  bestBuy: b,
+  bestSell: a,
+  sell: { instant: sellInstant, patient: sellPatient },
+  buy: { instant: a, patient: b + 1 },
+  fetchedAt: '2026-11-27T17:49:44+00:00',
+})
+
+/** Prix réels relevés le 2026-11-27 (jute 5/12 c : arrondis des taxes). */
+export const woolPrices: Prices = {
+  19718: price(5, 12, 3, 9),
+  19739: price(16, 20, 13, 16),
+  24273: price(193, 194, 164, 164),
+}

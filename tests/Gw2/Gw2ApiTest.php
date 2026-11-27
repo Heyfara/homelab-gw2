@@ -33,10 +33,10 @@ final class Gw2ApiTest extends TestCase
 
     public function testSignaleUneErreurDeLApi(): void
     {
-        $client = new MockHttpClient(new JsonMockResponse(['text' => 'all ids provided are invalid'], ['http_code' => 404]), 'https://api.guildwars2.com');
+        $client = new MockHttpClient(new JsonMockResponse(['text' => 'API not active'], ['http_code' => 503]), 'https://api.guildwars2.com');
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('all ids provided are invalid');
+        $this->expectExceptionMessage('API not active');
 
         (new Gw2Api($client))->items([1], 'fr');
     }

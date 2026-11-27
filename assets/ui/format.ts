@@ -17,3 +17,14 @@ export function measuresLabel(source: string, measures: number, long = false): s
   if (source === 'recipe') return long ? `${n} de cette recette` : n
   return `${n} du groupe`
 }
+
+/** Cuivres → « 123 or 45 a 67 c », comme en jeu (1 a = 100 c, 1 or = 100 a). */
+export function formatCoins(copper: number): string {
+  const sign = copper < 0 ? '−' : ''
+  let rest = Math.abs(Math.round(copper))
+  const gold = Math.floor(rest / 10000)
+  rest -= gold * 10000
+  const silver = Math.floor(rest / 100)
+  const parts = [gold && `${integer.format(gold)} or`, silver && `${silver} a`, rest % 100 && `${rest % 100} c`].filter(Boolean)
+  return sign + (parts.length ? parts.join(' ') : '0 c')
+}

@@ -6,6 +6,7 @@ use App\Catalog\CatalogImporter;
 use App\Gw2\Gw2Api;
 use App\Storage\Database;
 use App\Storage\Migrator;
+use App\Tests\Http\FakeGw2Api;
 use App\Tests\Storage\TestDatabase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -15,6 +16,12 @@ use Symfony\Component\HttpClient\Response\JsonMockResponse;
 final class RecipeControllerTest extends WebTestCase
 {
     private KernelBrowser $client;
+
+    protected function tearDown(): void
+    {
+        FakeGw2Api::$down = false;
+        parent::tearDown();
+    }
 
     protected function setUp(): void
     {
@@ -78,5 +85,35 @@ final class RecipeControllerTest extends WebTestCase
 
         $this->client->request('GET', '/api/recipes/plume-to-aile');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testPrixDesIngredientsEtDuProduit(): void
+    {
+        $this->client->request('GET', '/api/recipes/jute-scrap-to-wool-scrap');
+
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        // Achat 100 c, vente 120 c dans le faux carnet.
+        self::assertSame(
+            ['bestBuy' => 100, 'bestSell' => 120, 'sell' => ['instant' => 85, 'patient' => 101], 'buy' => ['instant' => 120, 'patient' => 101], 'fetchedAt' => $data['prices']['19718']['fetchedAt']],
+            $data['prices']['19718'],
+        );
+        self::assertArrayHasKey('19739', $data['prices']);
+        self::assertArrayHasKey('24273', $data['prices']);
+        // Pierre philosophale : liée au compte, pas de prix.
+        self::assertArrayNotHasKey('20796', $data['prices']);
+        self::assertNull($data['pricesError']);
+    }
+
+    public function testSansAPILaRecetteResteLisible(): void
+    {
+        FakeGw2Api::$down = true;
+
+        $this->client->request('GET', '/api/recipes/jute-scrap-to-wool-scrap');
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertNull($data['prices']);
+        self::assertStringContainsString('API not active', $data['pricesError']);
+        self::assertSame(1, $data['distribution']['promotions']);
     }
 }

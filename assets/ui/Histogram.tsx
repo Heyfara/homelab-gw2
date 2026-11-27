@@ -7,6 +7,8 @@ import { formatInt } from './format'
  * Couleur unique (série seule, pas de légende), validée en clair et en sombre
  * (skill dataviz) : --color-yield.
  */
+const range = (from: number, to: number) => (from === to ? formatInt(from) : `${formatInt(from)} à ${formatInt(to)}`)
+
 export function Histogram({ distribution: d }: { distribution: Distribution }) {
   const [hover, setHover] = useState<number | null>(null)
   const bins = d.histogram
@@ -44,7 +46,7 @@ export function Histogram({ distribution: d }: { distribution: Distribution }) {
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               tabIndex={0}
-              aria-label={`${formatInt(b.from)} à ${formatInt(b.to)} : ${formatInt(b.count)}`}
+              aria-label={`${range(b.from, b.to)} : ${formatInt(b.count)}`}
             >
               <div
                 className={`w-full rounded-t bg-(--color-yield) ${hover === i ? 'opacity-100' : hover === null ? 'opacity-90' : 'opacity-60'}`}
@@ -59,7 +61,7 @@ export function Histogram({ distribution: d }: { distribution: Distribution }) {
             className="absolute top-0 z-20 -translate-x-1/2 rounded bg-zinc-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow dark:bg-slate-100 dark:text-slate-900"
             style={{ left: x((hovered.from + hovered.to) / 2) }}
           >
-            {formatInt(hovered.from)} à {formatInt(hovered.to)} : {Math.round((hovered.count / total) * 100)} % {unit}
+            {range(hovered.from, hovered.to)} : {Math.round((hovered.count / total) * 100)} % {unit}
           </div>
         )}
       </div>
@@ -80,9 +82,7 @@ export function Histogram({ distribution: d }: { distribution: Distribution }) {
           <tbody>
             {bins.map((b) => (
               <tr key={b.from}>
-                <td>
-                  {formatInt(b.from)} à {formatInt(b.to)}
-                </td>
+                <td>{range(b.from, b.to)}</td>
                 <td className="text-right tabular-nums">{((b.count / total) * 100).toFixed(1).replace('.', ',')} %</td>
               </tr>
             ))}

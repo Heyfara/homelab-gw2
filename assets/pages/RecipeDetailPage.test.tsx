@@ -1,13 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { distribution, woolRecipe } from '../test-fixtures'
+import { distribution, woolPrices, woolRecipe } from '../test-fixtures'
 import { RecipeDetailPage } from './RecipeDetailPage'
 
 const fetchMock = () =>
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = new URL(String(input), 'http://localhost')
     if (url.pathname !== '/api/recipes/jute-scrap-to-wool-scrap') return new Response(null, { status: 404 })
-    return Response.json({ recipe: woolRecipe, distribution: distribution(Number(url.searchParams.get('promotions'))) })
+    return Response.json({ recipe: woolRecipe, distribution: distribution(Number(url.searchParams.get('promotions'))), prices: woolPrices, pricesError: null })
   })
 
 beforeEach(() => {
@@ -45,5 +45,39 @@ describe('RecipeDetailPage', () => {
     expect(screen.getByRole('tooltip').textContent).toContain('83 à 87')
     expect(screen.getByRole('tooltip').textContent).toContain('60 %')
     expect(screen.getByRole('table', { name: 'Distribution simulée' })).toBeTruthy()
+  })
+
+  it('affiche les prix du comptoir, sans prix pour la pierre philosophale', async () => {
+    render(<RecipeDetailPage id="jute-scrap-to-wool-scrap" onBack={() => {}} />)
+
+    const table = await screen.findByRole('table', { name: 'Prix du comptoir' })
+    const jute = within(table).getByRole('row', { name: /Chute de jute/ })
+    expect(jute.textContent).toContain('3 c')
+    expect(jute.textContent).toContain('9 c')
+    expect(within(table).queryByRole('row', { name: /Pierre philosophale/ })).toBeNull()
+  })
+
+  it('signale des prix indisponibles', async () => {
+    vi.mocked(fetch).mockImplementation(async () =>
+      Response.json({ recipe: woolRecipe, distribution: distribution(1), prices: null, pricesError: 'Prix du comptoir indisponibles : API not active' }),
+    )
+    render(<RecipeDetailPage id="jute-scrap-to-wool-scrap" onBack={() => {}} />)
+
+    expect(await screen.findByText(/Prix du comptoir indisponibles/)).toBeTruthy()
+  })
+
+  it('une classe d’une seule valeur se lit « 7 », pas « 7 à 7 »', async () => {
+    vi.mocked(fetch).mockImplementation(async () =>
+      Response.json({
+        recipe: woolRecipe,
+        distribution: { ...distribution(1), histogram: [{ from: 7, to: 7, count: 2 }, { from: 8, to: 8, count: 2 }] },
+        prices: null,
+        pricesError: null,
+      }),
+    )
+    render(<RecipeDetailPage id="jute-scrap-to-wool-scrap" onBack={() => {}} />)
+
+    fireEvent.mouseEnter((await screen.findAllByTestId('histogram-bar'))[0]!)
+    expect(screen.getByRole('tooltip').textContent).toBe('7 : 50 % des mesures')
   })
 })

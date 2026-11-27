@@ -1,2 +1,2 @@
 services:
-    App\Tests\Http\NoNetwork: ~
+    App\Tests\Http\FakeGw2Api: ~

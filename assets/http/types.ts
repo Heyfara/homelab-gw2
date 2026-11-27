@@ -51,5 +51,24 @@ export type Distribution = YieldSummary & {
   histogram: HistogramBin[]
 }
 
+/** Prix unitaires en cuivres (RecipePresenter::prices) ; null : carnet trop mince. */
+export type Price = {
+  bestBuy: number | null
+  bestSell: number | null
+  /** Ce que rapporte la vente d'un exemplaire, taxes déduites. */
+  sell: { instant: number | null; patient: number | null }
+  /** Ce que coûte l'achat d'un exemplaire. */
+  buy: { instant: number | null; patient: number | null }
+  fetchedAt: string | null
+}
+
+/** Par id d'objet ; les objets liés au compte n'y figurent pas. */
+export type Prices = Record<number, Price>
+
 /** GET /api/recipes/{id}?promotions=k */
-export type RecipeDetail = { recipe: Recipe; distribution: Distribution }
+export type RecipeDetail = {
+  recipe: Recipe
+  distribution: Distribution
+  prices: Prices | null
+  pricesError: string | null
+}

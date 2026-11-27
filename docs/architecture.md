@@ -19,7 +19,7 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 - `Gw2` : client de l'API officielle (`gw2.client`, `https://api.guildwars2.com`).
 - `Silveress` : lecture et import du sondage de 2014.
 - `Promotion` : `YieldRepository` (choix des mesures : recette ≥ 30, sinon groupe, sinon minimum), `Simulator` (5 000 tirages, graine dérivée de la recette et de k : résultats stables d'un affichage à l'autre), `RecipePresenter` (JSON).
-- `Market` : `Fees` (taxes du comptoir).
+- `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, cache 5 min, un appel pour tous les objets manquants).
 
 ## API
 
@@ -42,5 +42,6 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 | symfony/http-client | API GW2 |
 | symfony/yaml | `data/recipes.yaml` |
 | symfony/options-resolver | validation des entrées |
+| symfony/clock | heure injectable : fraîcheur des prix (cache 5 min) testable sans attendre |
 | phpunit, symfony/browser-kit (dev) | tests unitaires et fonctionnels |
 | react, react-dom, vite, tailwindcss, vitest, testing-library | front et ses tests |

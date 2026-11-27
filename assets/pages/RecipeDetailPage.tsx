@@ -4,6 +4,7 @@ import type { RecipeDetail } from '../http/types'
 import { formatDecimal, formatInt, measuresLabel } from '../ui/format'
 import { Histogram } from '../ui/Histogram'
 import { ItemIcon } from '../ui/ItemIcon'
+import { PriceTable } from '../ui/PriceTable'
 
 const MAX_PROMOTIONS = 1000
 const SHORTCUTS = [1, 10, 40, 100]
@@ -25,7 +26,7 @@ export function RecipeDetailPage({ id, onBack }: { id: string; onBack: () => voi
   if (error && !data) return <p>Recette introuvable.</p>
   if (!data) return <p className="text-zinc-500">Chargement…</p>
 
-  const { recipe, distribution: d } = data
+  const { recipe, distribution: d, prices, pricesError } = data
   const perPromotion = (total: number) => formatInt(Math.round(total / d.promotions))
   const stats = [
     { key: 'guaranteed', label: 'Garanti', value: d.guaranteed },
@@ -108,6 +109,15 @@ export function RecipeDetailPage({ id, onBack }: { id: string; onBack: () => voi
         </p>
 
         {d.source !== 'none' && <Histogram distribution={d} />}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800">
+        <h3 className="font-semibold text-zinc-900 dark:text-slate-100">Prix du comptoir</h3>
+        {prices ? (
+          <PriceTable items={[recipe.output, ...recipe.ingredients.map((g) => g.item)]} prices={prices} />
+        ) : (
+          <p className="text-sm text-amber-700 dark:text-amber-400">{pricesError ?? 'Prix du comptoir indisponibles.'}</p>
+        )}
       </section>
     </div>
   )

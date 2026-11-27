@@ -3,10 +3,12 @@
 namespace App\Controller;
 
 use App\Catalog\Catalog;
+use App\Market\Market;
 use App\Promotion\RecipePresenter;
 use App\Promotion\Simulator;
 use App\Promotion\YieldRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -24,6 +26,7 @@ final class RecipeController
         YieldRepository $yields,
         Simulator $simulator,
         RecipePresenter $presenter,
+        Market $market,
         #[MapQueryParameter] int $promotions = 1,
     ): JsonResponse {
         try {
@@ -37,9 +40,26 @@ final class RecipeController
 
         $samples = $yields->samples($id);
 
+        // Prix du produit et des ingrédients vendables. Sans API, la recette reste lisible.
+        $ids = [$recipe->output->id];
+        foreach ($recipe->ingredients as $ingredient) {
+            if (!$ingredient->item->bound) {
+                $ids[] = $ingredient->item->id;
+            }
+        }
+        $prices = null;
+        $pricesError = null;
+        try {
+            $prices = $presenter->prices($market->books($ids));
+        } catch (\RuntimeException|ExceptionInterface $e) {
+            $pricesError = 'Prix du comptoir indisponibles : '.$e->getMessage();
+        }
+
         return new JsonResponse([
             'recipe' => $presenter->recipe($recipe, $simulator->simulate($samples, 1)),
             'distribution' => $presenter->distribution($simulator->simulate($samples, $promotions)),
+            'prices' => $prices,
+            'pricesError' => $pricesError,
         ]);
     }
 }
