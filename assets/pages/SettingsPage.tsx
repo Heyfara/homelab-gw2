@@ -142,8 +142,8 @@ function ValuesSection({ url, settings, onChange }: { url: string; settings: Set
       <h2 id="values-title" className="font-semibold text-zinc-900 dark:text-slate-100">
         Valeurs et prix
       </h2>
-      {coinField('Pierre philosophale (cuivres)', stone, setStone, '0 si tu as des éclats d’esprit à ne plus savoir qu’en faire.')}
-      {coinField('Cristal mystique (cuivres)', crystal, setCrystal, 'Utilisé par les promotions de poussière.')}
+      {coinField('Pierre philosophale', stone, setStone, '0 si tu as des éclats d’esprit à ne plus savoir qu’en faire.')}
+      {coinField('Cristal mystique', crystal, setCrystal, 'Utilisé par les promotions de poussière.')}
       <fieldset className="flex flex-col gap-1 text-sm">
         <legend className="mb-1">Mode de prix par défaut</legend>
         <div role="radiogroup" className="flex self-start rounded ring-1 ring-zinc-300 dark:ring-slate-700">

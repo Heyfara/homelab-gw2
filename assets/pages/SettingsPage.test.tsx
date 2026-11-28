@@ -69,7 +69,7 @@ describe('SettingsPage', () => {
   it('enregistre la valeur des pierres et le mode de prix', async () => {
     render(<SettingsPage slug="alice" />)
 
-    fireEvent.change(await screen.findByLabelText('Pierre philosophale (cuivres)'), { target: { value: '30' } })
+    fireEvent.change(await screen.findByLabelText('Pierre philosophale'), { target: { value: '30' } })
     fireEvent.click(screen.getByRole('radio', { name: 'Patient' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les valeurs' }))
 
