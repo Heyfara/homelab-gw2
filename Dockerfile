@@ -42,6 +42,7 @@ COPY .env ./
 COPY bin bin
 COPY config config
 COPY data data
+COPY migrations migrations
 COPY public/index.php public/index.php
 COPY src src
 RUN composer dump-autoload --no-dev --classmap-authoritative \

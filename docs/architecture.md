@@ -4,7 +4,17 @@
 - `assets/` : front React compilé par Vite dans `public/build/` ; nginx renvoie
   toute URL hors `/api/` et `/build/` vers `index.html` (routage côté client).
 - `data/` : données publiques versionnées (sources brutes, recettes).
-- `var/data/` (à venir) : base SQLite, volume privé en prod, sauvegardé.
+- Base SQLite : `var/data/gw2.sqlite` en dev, `GW2_DATABASE_PATH` en prod
+  (dossier monté, propre à www-data, sauvegardé par le rôle `service-gw2`).
+
+## Image de prod
+
+`docker/php/entrypoint.sh`, au démarrage de PHP-FPM et en www-data : migrations,
+puis import du catalogue (API GW2 ; en échec, le serveur démarre avec le
+catalogue déjà en base) et du sondage Silveress, tous idempotents. Toute
+commande lancée à la main dans le container passe aussi en www-data
+(`docker exec -u www-data`), sinon les fichiers de la base changent de
+propriétaire.
 
 ## Profils
 
