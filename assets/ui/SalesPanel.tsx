@@ -10,7 +10,7 @@ const dateTime = (iso: string) =>
  * Mes ventes réelles d'un matériau (docs/spec.md § 9), relevées toutes les
  * heures. Sans lien avec une promotion précise : les stocks se mélangent.
  */
-export function SalesPanel({ slug, itemId }: { slug: string; itemId: number }) {
+export function SalesPanel({ slug, itemId, className = '' }: { slug: string; itemId: number; className?: string }) {
   const { data } = useJson<Sales>(`/api/profiles/${slug}/materials/${itemId}/sales`)
   if (!data) return null
 
@@ -20,7 +20,7 @@ export function SalesPanel({ slug, itemId }: { slug: string; itemId: number }) {
   return (
     <section
       aria-labelledby="mes-ventes"
-      className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800"
+      className={`flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800 ${className}`}
     >
       <h3 id="mes-ventes" className="font-semibold text-zinc-900 dark:text-slate-100">
         Mes ventes

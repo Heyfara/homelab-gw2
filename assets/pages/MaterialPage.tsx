@@ -17,6 +17,11 @@ const intIn = (value: string, max: number) => {
 }
 
 /** Détail d'un matériau : vendre, promouvoir ou enchaîner (docs/spec.md § 5, écran 2). */
+/** « Mes ventes » occupe la place laissée libre par les cartes d'option sur leur dernière ligne. */
+const MD_SPAN = ['md:col-span-2', 'md:col-span-1']
+const LG_SPAN = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1']
+const salesSpan = (cards: number) => `${MD_SPAN[cards % 2]} ${LG_SPAN[cards % 3]}`
+
 export function MaterialPage({
   slug,
   itemId,
@@ -155,6 +160,7 @@ export function MaterialPage({
             onRecord={(recipeId, promotions) => setEntry((e) => ({ recipeId, promotions, n: (e?.n ?? 0) + 1 }))}
           />
         ))}
+        <SalesPanel slug={slug} itemId={itemId} className={salesSpan(data.options.length)} />
       </div>
 
       {related.length > 0 && (
@@ -167,8 +173,6 @@ export function MaterialPage({
           autoFocus={(target?.n ?? 0) > 0}
         />
       )}
-
-      <SalesPanel slug={slug} itemId={itemId} />
     </div>
   )
 }

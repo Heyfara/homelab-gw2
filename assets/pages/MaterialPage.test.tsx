@@ -22,6 +22,7 @@ beforeEach(() => {
       return Response.json(longBoneOptions(mode, Number(url.searchParams.get('quantity'))))
     }
     if (url.pathname === '/api/profiles/alice/materials/24342/options') return Response.json(boneChipOptions)
+    if (url.pathname.endsWith('/sales')) return Response.json({ tracked: true, syncedAt: null, totals: { count: 0, quantity: 0, gross: 0, net: 0 }, sales: [] })
     return new Response(null, { status: 404 })
   })
 })
@@ -45,6 +46,13 @@ describe('MaterialPage', () => {
     expect(recommended.textContent).toContain('500 × Pierre philosophale')
     expect(screen.getByRole('article', { name: /Vendre/ }).textContent).toContain('13 or 67 a 9 c')
     expect(screen.getByRole('figure', { name: /Comparaison des options/ })).toBeTruthy()
+  })
+
+  it('place mes ventes à côté des cartes d’option', async () => {
+    render(<MaterialPage slug="alice" itemId={24341} />)
+
+    const sales = await screen.findByRole('region', { name: 'Mes ventes' })
+    expect(sales.parentElement).toBe(screen.getByRole('article', { name: /Vendre/ }).parentElement)
   })
 
   it('saisit le résultat de la promotion recommandée sans quitter le détail', async () => {
