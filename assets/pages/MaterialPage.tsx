@@ -25,7 +25,7 @@ export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: s
   const params = new URLSearchParams({ quantity: String(query.quantity) })
   if (query.promotions) params.set('promotions', String(query.promotions))
   if (mode) params.set('mode', mode)
-  const { data, error, loading } = useJson<OptionsComparison>(`/api/profiles/${slug}/materials/${itemId}/options?${params}`)
+  const { data, error, loading, refreshing } = useJson<OptionsComparison>(`/api/profiles/${slug}/materials/${itemId}/options?${params}`)
 
   const changeQuantity = (value: string) => {
     setQuantityInput(value)
@@ -117,6 +117,7 @@ export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: s
           </div>
         </fieldset>
         {loading && <span className="text-sm text-zinc-500">calcul…</span>}
+        {!loading && refreshing && <span className="text-sm text-zinc-500">mise à jour des prix…</span>}
       </div>
 
       <section className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800">

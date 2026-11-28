@@ -3,6 +3,7 @@
 namespace App\Stock;
 
 use App\Catalog\Catalog;
+use App\Gw2\BackgroundRefresh;
 use App\Gw2\Gw2Api;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
@@ -13,11 +14,15 @@ use Psr\Clock\ClockInterface;
  * d'esprit, coffres des guildes que le compte dirige (droit guilds facultatif,
  * utile aux seuls chefs). Une source dont la clé n'a pas le droit est sautée
  * et signalée.
- * Gardé 5 minutes, sauf rafraîchissement demandé.
+ * Frais 5 minutes, puis servi périmé jusqu'à un jour pendant qu'il est relu
+ * après la réponse (BackgroundRefresh) ; rafraîchissement demandé : relu tout
+ * de suite.
  */
 final readonly class StockReader
 {
     public const int TTL = 300;
+    /** Au-delà, le stock n'est plus servi : la page attend sa relecture. */
+    public const int KEEP = 86_400;
     private const int SPIRIT_SHARD = 23;
 
     /** Source → [chemin, droits nécessaires]. */
@@ -34,6 +39,7 @@ final readonly class StockReader
         private Catalog $catalog,
         private CacheItemPoolInterface $cache,
         private ClockInterface $clock,
+        private BackgroundRefresh $refresh,
     ) {
     }
 
@@ -41,14 +47,27 @@ final readonly class StockReader
     public function read(string $profile, #[\SensitiveParameter] string $key, array $permissions, bool $refresh = false): Stock
     {
         $now = $this->clock->now()->getTimestamp();
-        $item = $this->cache->getItem('gw2.stock.'.$profile.'.'.substr(hash('sha256', $key), 0, 12));
+        $cacheKey = 'gw2.stock.'.$profile.'.'.substr(hash('sha256', $key), 0, 12);
+        $item = $this->cache->getItem($cacheKey);
         $cached = $item->isHit() ? $item->get() : null;
-        if (!$refresh && $cached instanceof Stock && $now - strtotime($cached->fetchedAt) < self::TTL) {
-            return $cached;
+        $age = $cached instanceof Stock ? $now - (int) strtotime($cached->fetchedAt) : null;
+        if ($refresh || null === $age || $age >= self::KEEP) {
+            return $this->store($cacheKey, $key, $permissions);
+        }
+        if ($age >= self::TTL) {
+            $this->refresh->defer('stock.'.$profile, function () use ($cacheKey, $key, $permissions): void {
+                $this->store($cacheKey, $key, $permissions);
+            });
         }
 
-        $stock = $this->fetch($key, $permissions, $now);
-        $this->cache->save($item->set($stock)->expiresAfter(self::TTL));
+        return $cached;
+    }
+
+    /** @param list<string> $permissions */
+    private function store(string $cacheKey, #[\SensitiveParameter] string $key, array $permissions): Stock
+    {
+        $stock = $this->fetch($key, $permissions, $this->clock->now()->getTimestamp());
+        $this->cache->save($this->cache->getItem($cacheKey)->set($stock)->expiresAfter(self::KEEP));
 
         return $stock;
     }

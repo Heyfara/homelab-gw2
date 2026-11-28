@@ -53,7 +53,7 @@ final class OptionCalculatorTest extends TestCase
             ], explode(',', $query['ids'])));
         }, 'https://api.guildwars2.com');
 
-        return new Market(new Gw2Api($client), new ArrayAdapter(), new MockClock());
+        return new Market(new Gw2Api($client), new ArrayAdapter(), new MockClock(), new \App\Gw2\BackgroundRefresh(new ArrayAdapter(), new \Psr\Log\NullLogger()));
     }
 
     /** @param list<Option> $options */

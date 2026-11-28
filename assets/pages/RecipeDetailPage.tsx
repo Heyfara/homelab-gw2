@@ -25,7 +25,7 @@ export function RecipeDetailPage({
   const k = Number(input)
   const valid = Number.isInteger(k) && k >= 1 && k <= MAX_PROMOTIONS
   const [promotions, setPromotions] = useState(1)
-  const { data, error, loading } = useJson<RecipeDetail>(`/api/recipes/${encodeURIComponent(id)}?promotions=${promotions}`)
+  const { data, error, loading, refreshing } = useJson<RecipeDetail>(`/api/recipes/${encodeURIComponent(id)}?promotions=${promotions}`)
 
   const choose = (value: string) => {
     setInput(value)
@@ -110,6 +110,7 @@ export function RecipeDetailPage({
           <p className="text-sm text-zinc-500 dark:text-slate-400">
             soit {formatInt(recipe.inputQuantity * promotions)} × {recipe.input.name}
             {loading && ' · calcul…'}
+            {!loading && refreshing && ' · mise à jour des prix…'}
           </p>
         </div>
 

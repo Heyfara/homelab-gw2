@@ -43,7 +43,7 @@ final class ObservationServiceTest extends TestCase
 
         return new ObservationService(
             $this->db, $catalog, new YieldRepository($this->db, $catalog), new Simulator(),
-            new Market(new Gw2Api($client), new ArrayAdapter(), new MockClock()),
+            new Market(new Gw2Api($client), new ArrayAdapter(), new MockClock(), new \App\Gw2\BackgroundRefresh(new ArrayAdapter(), new \Psr\Log\NullLogger())),
             new ProfileSettingsRepository($this->db), new MockClock('2026-11-27 20:00:00'),
         );
     }

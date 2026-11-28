@@ -65,6 +65,7 @@ final class StockControllerTest extends WebTestCase
 
         self::assertTrue($data['hasKey']);
         self::assertSame(120, $data['spiritShards']);
+        self::assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT/', $data['pricesFetchedAt']);
         self::assertSame([], $data['skipped']);
         self::assertSame([24342, 24273], array_map(static fn ($m) => $m['item']['id'], $data['materials']));
 
@@ -83,6 +84,21 @@ final class StockControllerTest extends WebTestCase
         self::assertSame(0, $data['materials'][1]['best']['gain']);
 
         self::assertSame([['item' => ['id' => 20796, 'name' => "Philosopher's Stone", 'icon' => null, 'tier' => null], 'quantity' => 3]], $data['bound']);
+    }
+
+    public function testRafraichissementApresLaReponseSignale(): void
+    {
+        $refresh = self::getContainer()->get(\App\Gw2\BackgroundRefresh::class);
+        $runs = [];
+        $refresh->defer('test', static function () use (&$runs): void { $runs[] = 'fait'; });
+
+        $this->client->request('GET', '/api/profiles');
+
+        self::assertResponseHeaderSame(\App\Gw2\BackgroundRefresh::HEADER, '1');
+        self::assertSame(['fait'], $runs, 'lancé à kernel.terminate');
+
+        $this->client->request('GET', '/api/profiles');
+        self::assertResponseNotHasHeader(\App\Gw2\BackgroundRefresh::HEADER);
     }
 
     /**

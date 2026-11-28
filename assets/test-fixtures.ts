@@ -136,6 +136,7 @@ const icon = (id: number, name: string, tier: number | null) => ({ id, name, ico
 export const stockOverview: StockOverview = {
   hasKey: true,
   fetchedAt: '2026-11-27T19:00:00+00:00',
+  pricesFetchedAt: '2026-11-27T18:58:00+00:00',
   skipped: ['characters'],
   spiritShards: 120,
   materials: [

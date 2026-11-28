@@ -6,6 +6,7 @@ use App\Catalog\Catalog;
 use App\Catalog\ItemNames;
 use App\Catalog\Item;
 use App\Market\Market;
+use App\Market\OrderBook;
 use App\Profile\ProfileSettingsRepository;
 use App\Promotion\OptionCalculator;
 
@@ -30,11 +31,11 @@ final readonly class StockOverview
     {
         $stock = $this->stocks->get($profile, $refresh);
         if (null === $stock) {
-            return ['hasKey' => false, 'fetchedAt' => null, 'skipped' => [], 'spiritShards' => null, 'materials' => [], 'bound' => []];
+            return ['hasKey' => false, 'fetchedAt' => null, 'pricesFetchedAt' => null, 'skipped' => [], 'spiritShards' => null, 'materials' => [], 'bound' => []];
         }
 
-        // Tous les carnets en un appel, avant les calculs (gardés 5 min).
-        $this->market->books(array_values(array_map(
+        // Tous les carnets en un appel, avant les calculs (Market : cache et relecture).
+        $books = $this->market->books(array_values(array_map(
             static fn (Item $i): int => $i->id,
             array_filter($this->catalog->items(), static fn (Item $i): bool => !$i->bound),
         )));
@@ -78,6 +79,8 @@ final readonly class StockOverview
         return [
             'hasKey' => true,
             'fetchedAt' => $stock->fetchedAt,
+            // Relevé du plus ancien carnet : les prix les moins frais affichés.
+            'pricesFetchedAt' => [] === $books ? null : min(array_map(static fn (OrderBook $b): ?string => $b->fetchedAt, $books)),
             'skipped' => $stock->skipped,
             'spiritShards' => $stock->spiritShards,
             'materials' => $materials,

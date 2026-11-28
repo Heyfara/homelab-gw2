@@ -2,11 +2,13 @@
 
 namespace App\Tests\Stock;
 
+use App\Gw2\BackgroundRefresh;
 use App\Gw2\Gw2Api;
 use App\Stock\StockReader;
 use App\Tests\Http\FakeGw2Api;
 use App\Tests\Storage\TestDatabase;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -15,15 +17,19 @@ final class StockReaderTest extends TestCase
 {
     private const array ALL = ['account', 'inventories', 'characters', 'wallet', 'tradingpost'];
 
+    private BackgroundRefresh $refresh;
+
     private function reader(?ArrayAdapter $cache = null, ?MockClock $clock = null): StockReader
     {
         FakeGw2Api::$accountCalls = 0;
+        $this->refresh = new BackgroundRefresh(new ArrayAdapter(), new NullLogger());
 
         return new StockReader(
             new Gw2Api(new MockHttpClient(new FakeGw2Api(), 'https://api.guildwars2.com')),
             TestDatabase::catalog(),
             $cache ?? new ArrayAdapter(),
             $clock ?? new MockClock('2026-11-27 19:00:00'),
+            $this->refresh,
         );
     }
 
@@ -83,8 +89,38 @@ final class StockReaderTest extends TestCase
         $reader->read('alice', 'cle-complete', self::ALL, refresh: true);
         self::assertSame(2 * $calls, FakeGw2Api::$accountCalls);
 
-        $clock->modify('+6 minutes');
+        self::assertFalse($this->refresh->pending());
+    }
+
+    public function testStockPerimeServiPuisRafraichiApresLaReponse(): void
+    {
+        $cache = new ArrayAdapter();
+        $clock = new MockClock('2026-11-27 19:00:00');
+        $reader = $this->reader($cache, $clock);
         $reader->read('alice', 'cle-complete', self::ALL);
-        self::assertSame(3 * $calls, FakeGw2Api::$accountCalls);
+        $calls = FakeGw2Api::$accountCalls;
+
+        $clock->modify('+6 minutes');
+        $stock = $reader->read('alice', 'cle-complete', self::ALL);
+        self::assertSame('2026-11-27T19:00:00+00:00', $stock->fetchedAt, 'ancien stock servi tel quel');
+        self::assertSame($calls, FakeGw2Api::$accountCalls);
+        self::assertTrue($this->refresh->pending());
+
+        $this->refresh->run();
+        self::assertSame(2 * $calls, FakeGw2Api::$accountCalls);
+        self::assertSame('2026-11-27T19:06:00+00:00', $reader->read('alice', 'cle-complete', self::ALL)->fetchedAt);
+        self::assertFalse($this->refresh->pending());
+    }
+
+    public function testStockTropAncienRelu(): void
+    {
+        $cache = new ArrayAdapter();
+        $clock = new MockClock('2026-11-27 19:00:00');
+        $reader = $this->reader($cache, $clock);
+        $reader->read('alice', 'cle-complete', self::ALL);
+
+        $clock->modify('+25 hours');
+        self::assertSame('2026-11-28T20:00:00+00:00', $reader->read('alice', 'cle-complete', self::ALL)->fetchedAt);
+        self::assertFalse($this->refresh->pending());
     }
 }

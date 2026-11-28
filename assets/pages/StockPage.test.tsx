@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { REFRESH_RETRY_MS, REFRESHING_HEADER } from '../http/refreshing'
 import { stockOverview } from '../test-fixtures'
 import { StockPage } from './StockPage'
 
@@ -38,6 +39,28 @@ describe('StockPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rafraîchir' }))
 
     await waitFor(() => expect(urls.at(-1)).toBe('/api/profiles/alice/stock?refresh=1'))
+  })
+
+  it('affiche le stock et les prix périmés puis les remplace une fois relus', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const responses = [
+      Response.json(stockOverview, { headers: { [REFRESHING_HEADER]: '1' } }),
+      Response.json({ ...stockOverview, fetchedAt: '2026-11-27T19:10:00+00:00', pricesFetchedAt: '2026-11-27T19:10:00+00:00' }),
+    ]
+    vi.mocked(fetch).mockImplementation(async () => responses.shift()!)
+    try {
+      render(<StockPage slug="alice" onOpen={() => {}} onSettings={() => {}} />)
+
+      expect(await screen.findByText(/Prix relevés à/)).toBeTruthy()
+      expect(screen.getByText(/mise à jour…/)).toBeTruthy()
+
+      await act(() => vi.advanceTimersByTimeAsync(REFRESH_RETRY_MS))
+      await waitFor(() => expect(screen.queryByText(/mise à jour…/)).toBeNull())
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(vi.mocked(fetch).mock.calls[1]![0]).toBe('/api/profiles/alice/stock')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('sans clé, renvoie vers les réglages', async () => {

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { isRefreshing, REFRESH_RETRIES, REFRESH_RETRY_MS } from '../http/refreshing'
 import type { StockMaterial, StockOverview } from '../http/types'
 import { formatInt } from '../ui/format'
 import { ItemIcon } from '../ui/ItemIcon'
@@ -27,31 +28,46 @@ const bestLabel = (m: StockMaterial) => {
   }
 }
 
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+}
+
 /** « Mon stock » (docs/spec.md § 5, écran 1) : accueil d'un profil. */
 export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: (itemId: number, quantity: number) => void; onSettings: () => void }) {
   const [data, setData] = useState<StockOverview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  // attempt > 0 : relecture silencieuse de données servies périmées (useJson fait pareil).
   const load = useCallback(
-    async (refresh: boolean) => {
-      setLoading(true)
-      setError(null)
+    async (refresh: boolean, attempt = 0) => {
+      clearTimeout(timer.current)
+      if (attempt === 0) {
+        setLoading(true)
+        setError(null)
+      }
       try {
         const response = await fetch(`/api/profiles/${slug}/stock${refresh ? '?refresh=1' : ''}`)
         const body = await response.json()
         if (!response.ok) throw new Error(body.detail ?? `Erreur ${response.status}`)
         setData(body as StockOverview)
+        const again = isRefreshing(response) && attempt < REFRESH_RETRIES
+        setRefreshing(again)
+        if (again) timer.current = setTimeout(() => void load(false, attempt + 1), REFRESH_RETRY_MS)
       } catch (e) {
-        setError((e as Error).message)
+        setRefreshing(false)
+        if (attempt === 0) setError((e as Error).message)
       } finally {
-        setLoading(false)
+        if (attempt === 0) setLoading(false)
       }
     },
     [slug],
   )
   useEffect(() => {
     void load(false)
+    return () => clearTimeout(timer.current)
   }, [load])
 
   if (error && !data) return <p className="text-red-700 dark:text-red-400">Stock illisible : {error}</p>
@@ -73,7 +89,9 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-600 dark:text-slate-400">
-        {data.fetchedAt && <span>Stock relevé à {new Date(data.fetchedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>}
+        {data.fetchedAt && <span>Stock relevé à {formatTime(data.fetchedAt)}</span>}
+        {data.pricesFetchedAt && <span>Prix relevés à {formatTime(data.pricesFetchedAt)}</span>}
+        {refreshing && <span>mise à jour…</span>}
         {data.spiritShards !== null && (
           <span>
             {formatInt(data.spiritShards)} éclats d’esprit (soit {formatInt(data.spiritShards * 10)} pierres)

@@ -155,6 +155,8 @@ export type StockMaterial = {
 export type StockOverview = {
   hasKey: boolean
   fetchedAt: string | null
+  /** Relevé du plus ancien carnet de prix utilisé. */
+  pricesFetchedAt: string | null
   /** Sources non lues faute de droit sur la clé. */
   skipped: string[]
   spiritShards: number | null

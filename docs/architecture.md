@@ -16,15 +16,15 @@ Le dernier profil choisi est retenu dans le navigateur (`localStorage`).
 
 - `Catalog` : `data/recipes.yaml` → `Catalog` (objets, recettes) ; `CatalogImporter` le recopie en base avec les noms français.
 - `Storage` : `Database` (PDO SQLite), `Migrator` (`migrations/*.sql`).
-- `Gw2` : client de l'API officielle (`gw2.client`, `https://api.guildwars2.com`).
+- `Gw2` : client de l'API officielle (`gw2.client`, `https://api.guildwars2.com`) ; `BackgroundRefresh` (relectures remises à `kernel.terminate`, une tâche par clé, verrou en cache entre workers, en-tête `X-Gw2-Refreshing` sur la réponse).
 - `Silveress` : lecture et import du sondage de 2014.
 - `Promotion` : `YieldRepository` (choix des mesures : recette ≥ 30, sinon groupe, sinon minimum), `Simulator` (5 000 tirages, graine dérivée de la recette et de k : résultats stables d'un affichage à l'autre), `RecipePresenter` (JSON).
 - `Promotion\OptionCalculator` : vendre / promouvoir / enchaîner pour N exemplaires (`Valuation` : possédé au prix de vente, manquant au prix d'achat, pierres et cristaux à la valeur du profil). Promouvoir : quantiles de la valeur déduits de ceux de la distribution (valeur croissante). Enchaîner : les deux étapes simulées ensemble, tirage par tirage.
 - `Profile` : `Profiles` (GW2_PROFILES), `ProfileSettingsRepository` (pierres, cristaux, mode de prix), `ApiKeyVault` (clé GW2 chiffrée XChaCha20-Poly1305, clé dérivée d'`APP_SECRET`, liée au profil ; compte et droits en clair). Écritures protégées contre les autres sites (`SameSiteWrites`, comme homelab-dashboard).
-- `Stock` : `StockOverview` (« Mon stock » : carnets de tout le catalogue en un appel, puis une comparaison par matériau), `StockReader` (matériaux, banque, inventaire partagé, sacs, livraisons, coffres des guildes dirigées, éclats d’esprit ; source sautée si la clé n'a pas le droit ; cache 5 min par profil et par clé, rafraîchissement forcé possible), `ProfileStock` (clé du profil → stock).
+- `Stock` : `StockOverview` (« Mon stock » : carnets de tout le catalogue en un appel, puis une comparaison par matériau), `StockReader` (matériaux, banque, inventaire partagé, sacs, livraisons, coffres des guildes dirigées, éclats d’esprit ; source sautée si la clé n'a pas le droit ; frais 5 min par profil et par clé puis servi périmé et relu après la réponse, rafraîchissement forcé possible), `ProfileStock` (clé du profil → stock).
 - `Observation\ObservationService` : saisies ; prix bruts figés dans `observation_prices`, profit recalculé à la lecture (règle de taxe modifiable).
 - `Sales` : `SalesSync` (historique `/v2/commerce/transactions/history/sells` page par page via `Gw2Api::authenticatedPages` ; objets du catalogue seulement ; arrêt à la première page qui contient une vente connue), `SalesRepository` (résumé par matériau, net = quantité × `Fees::net(prix)`, date du dernier relevé).
-- `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, cache 5 min, un appel pour tous les objets manquants).
+- `Market` : `Fees` (taxes du comptoir), `OrderBook` (vente et achat dans les deux modes, en descendant le carnet), `Market` (carnets via `/v2/commerce/listings`, frais 5 min puis servis périmés jusqu'à un jour et relus après la réponse, un appel pour tous les objets à lire).
 
 ## API
 

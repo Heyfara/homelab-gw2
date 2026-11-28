@@ -30,10 +30,12 @@ La réponse s'appuie sur mon stock réel, les prix actuels du comptoir (taxes d�
 |---|---|---|
 | Recettes et ids des objets | Page wiki « Mystic Forge/Material Promotion », oldid 3203734, relevée le 2026-11-27 ; ids via la propriété wiki « Has game id », vérifiés contre `/v2/items` | Statique, `data/recipes.yaml` versionné |
 | Noms FR et icônes des objets | `/v2/items?ids=…&lang=fr` | Commande d'import |
-| Prix et profondeur du carnet | `/v2/commerce/listings` (contient aussi le meilleur ordre et la meilleure offre : `/v2/commerce/prices` est inutile) | Cache 5 min, un appel pour tous les objets manquants |
-| Stock | `/v2/account/materials`, `/v2/account/bank`, `/v2/account/inventory` (inventaire partagé, ajouté le 2026-11-27), `/v2/characters?ids=all` (sacs), `/v2/commerce/delivery`, `/v2/guild/{id}/stash` pour chaque guilde de `/v2/account` → `guild_leader` (coffre de guilde, ajouté le 2026-11-27 : lisible par la seule clé du chef, droit `guilds` facultatif) | Cache 5 min + bouton « rafraîchir » ; source sautée et signalée si la clé n'a pas le droit (sauf `guilds`, utile aux seuls chefs). Total affiché = compte + guilde, détail « Compte = X · Guilde = Y » au survol |
+| Prix et profondeur du carnet | `/v2/commerce/listings` (contient aussi le meilleur ordre et la meilleure offre : `/v2/commerce/prices` est inutile) | Frais 5 min ; périmés, servis tels quels jusqu'à un jour et relus après la réponse ; jamais vus ou plus vieux qu'un jour : lus tout de suite. Un appel pour tous les objets à lire |
+| Stock | `/v2/account/materials`, `/v2/account/bank`, `/v2/account/inventory` (inventaire partagé, ajouté le 2026-11-27), `/v2/characters?ids=all` (sacs), `/v2/commerce/delivery`, `/v2/guild/{id}/stash` pour chaque guilde de `/v2/account` → `guild_leader` (coffre de guilde, ajouté le 2026-11-27 : lisible par la seule clé du chef, droit `guilds` facultatif) | Comme les prix (frais 5 min, puis servi périmé et relu après la réponse) + bouton « rafraîchir » qui relit tout de suite ; source sautée et signalée si la clé n'a pas le droit (sauf `guilds`, utile aux seuls chefs). Total affiché = compte + guilde, détail « Compte = X · Guilde = Y » au survol |
 | Éclats d'esprit | `/v2/account/wallet` (affichage) | Idem |
 | Rendements initiaux | Tableur de Silveress (2014), onglets Common et Fine exportés en CSV | Import unique, `source = silveress-2014` |
+
+**Relecture après la réponse (ajouté le 2026-11-28).** Mesuré sur un vrai compte : `/v2/commerce/listings` met 2 à 10 s pour le catalogue (13 Mo, l'API ne permet de limiter ni la profondeur ni les champs, et la découpe en appels parallèles n'accélère rien), `/v2/characters?ids=all` environ 4 s. Plutôt qu'un job planifié propre à l'appli, la page s'affiche avec les données périmées et PHP-FPM relit l'API une fois la réponse envoyée (`kernel.terminate`) ; un seul worker relit à la fois. La réponse porte l'en-tête `X-Gw2-Refreshing: 1` et le front la redemande toutes les 3 s (5 fois au plus) en gardant l'affichage. Les heures de relevé du stock et des prix restent affichées.
 
 **Droits de clé requis :** `account`, `inventories`, `characters`, `wallet`, `tradingpost`.
 
@@ -205,6 +207,7 @@ Grâce à `observations` + `observation_prices`, sans changer le schéma :
 - Observations multi-promotions : moyenne et profit réel seulement.
 - Poussière comme ingrédient : prix du marché, pas d'optimisation croisée entre familles en v1.
 - Historique réel des ventes relevé dès la v1 (§ 9).
+- Prix et stock périmés servis tout de suite et relus après la réponse, sans job planifié (§ 3) ; `/v2/commerce/prices` écarté : sans la profondeur du carnet, la vente immédiate d'un gros stock serait surestimée (jusqu'à +43 % mesuré).
 
 ## 12. Questions ouvertes
 
