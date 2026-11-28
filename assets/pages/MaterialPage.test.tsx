@@ -44,7 +44,7 @@ describe('MaterialPage', () => {
     ])
     expect(recommended.textContent).toContain('500 × Pierre philosophale')
     expect(screen.getByRole('article', { name: /Vendre/ }).textContent).toContain('13 or 67 a 9 c')
-    expect(screen.getByRole('img', { name: /Comparaison des options/ })).toBeTruthy()
+    expect(screen.getByRole('figure', { name: /Comparaison des options/ })).toBeTruthy()
   })
 
   it('saisit le résultat de la promotion recommandée sans quitter le détail', async () => {
@@ -85,7 +85,8 @@ describe('MaterialPage', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Patient' }))
     await waitFor(() => expect(urls.at(-1)?.searchParams.get('mode')).toBe('patient'))
-    expect(await screen.findByText((_, el) => el?.textContent === '25 or' && el.tagName === 'SPAN')).toBeTruthy()
+    const card = screen.getByRole('article', { name: /Promouvoir/ })
+    expect(await within(card).findByText((_, el) => el?.textContent === '25 or' && el.tagName === 'SPAN')).toBeTruthy()
   })
 
   it('explique une option impossible et signale les risques', async () => {

@@ -141,8 +141,7 @@ export function MaterialPage({
       <section className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800">
         <OptionsChart comparison={data} />
         <p className="mt-2 text-xs text-zinc-500 dark:text-slate-400">
-          Barre : ce que rapporte l’option 8 fois sur 10 ; point : la médiane. Ingrédients possédés comptés à leur prix de vente, manquants à
-          leur prix d’achat.
+          Ingrédients possédés comptés à leur prix de vente, manquants à leur prix d’achat. Survole une ligne pour le détail.
         </p>
       </section>
 
