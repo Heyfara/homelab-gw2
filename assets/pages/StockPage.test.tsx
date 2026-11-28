@@ -24,9 +24,14 @@ describe('StockPage', () => {
     expect(within(row).getByText(/^20 promotions · utilise 1\s000 · donne ~412$/)).toBeTruthy()
     expect(row.textContent).toContain('+1 or 63 a 89 c')
     expect(within(screen.getByRole('row', { name: /Chute de jute/ })).getByText('Vendre')).toBeTruthy()
-    expect(screen.getByText(/Gain possible/).textContent).toContain('+1 or 63 a 89 c')
-    expect(screen.getByText(/120 éclats d’esprit/)).toBeTruthy()
-    expect(screen.getByText(/3 × Pierre philosophale/)).toBeTruthy()
+    const gain = screen.getByRole('region', { name: 'Gain possible' })
+    expect(gain.textContent).toContain('+1 or 63 a 89 c')
+    expect(gain.textContent).toContain('1 matériau sur 2 à promouvoir')
+    const resources = screen.getByRole('region', { name: 'Pour la forge' })
+    expect(resources.textContent).toMatch(/120\s*éclats d’esprit/)
+    expect(resources.textContent).toMatch(/soit 1\s200 pierres philosophales/)
+    expect(resources.textContent).toMatch(/3\s*Pierre philosophale/)
+    expect(screen.getByRole('status').textContent).toMatch(/À jour · stock 19:00 · prix 18:58/)
 
     fireEvent.click(within(row).getByRole('link', { name: /Os long/ }))
     expect(onOpen).toHaveBeenCalledWith(24341, 1000)
@@ -51,11 +56,10 @@ describe('StockPage', () => {
     try {
       render(<StockPage slug="alice" onOpen={() => {}} onSettings={() => {}} />)
 
-      expect(await screen.findByText(/Prix relevés à/)).toBeTruthy()
-      expect(screen.getByText(/mise à jour…/)).toBeTruthy()
+      expect((await screen.findByRole('status')).textContent).toMatch(/^Mise à jour…/)
 
       await act(() => vi.advanceTimersByTimeAsync(REFRESH_RETRY_MS))
-      await waitFor(() => expect(screen.queryByText(/mise à jour…/)).toBeNull())
+      await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/^À jour · stock 19:10 · prix 19:10/))
       expect(fetch).toHaveBeenCalledTimes(2)
       expect(vi.mocked(fetch).mock.calls[1]![0]).toBe('/api/profiles/alice/stock')
     } finally {

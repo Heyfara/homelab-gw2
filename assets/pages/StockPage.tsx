@@ -28,6 +28,11 @@ const bestLabel = (m: StockMaterial) => {
   }
 }
 
+const CARD = 'rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-slate-900 dark:ring-slate-800'
+const CARD_TITLE = 'text-xs font-medium tracking-wide text-zinc-500 uppercase dark:text-slate-400'
+/** Icône de la monnaie 23 (/v2/currencies/23). */
+const SPIRIT_SHARD_ICON = 'https://render.guildwars2.com/file/0AD608DE7FDEE0B909905C0AF9401321CF65CD94/1010701.png'
+
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 }
@@ -85,43 +90,82 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
   }
 
   const potential = data.materials.reduce((sum, m) => sum + Math.max(0, m.best.gain), 0)
+  const toPromote = data.materials.filter((m) => m.best.kind !== 'sell' && m.best.gain > 0).length
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-600 dark:text-slate-400">
-        {data.fetchedAt && <span>Stock relevé à {formatTime(data.fetchedAt)}</span>}
-        {data.pricesFetchedAt && <span>Prix relevés à {formatTime(data.pricesFetchedAt)}</span>}
-        {refreshing && <span>mise à jour…</span>}
-        {data.spiritShards !== null && (
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-600 dark:text-slate-400">
+        <p role="status" className="flex items-center gap-2">
+          <span aria-hidden="true" className={`size-2 rounded-full ${refreshing || loading ? 'animate-pulse bg-amber-500' : 'bg-emerald-500'}`} />
           <span>
-            {formatInt(data.spiritShards)} éclats d’esprit (soit {formatInt(data.spiritShards * 10)} pierres)
+            {loading ? 'Lecture…' : refreshing ? 'Mise à jour…' : 'À jour'}
+            {data.fetchedAt && ` · stock ${formatTime(data.fetchedAt)}`}
+            {data.pricesFetchedAt && ` · prix ${formatTime(data.pricesFetchedAt)}`}
           </span>
-        )}
-        {data.bound.map((b) => (
-          <span key={b.item.id}>
-            {formatInt(b.quantity)} × {b.item.name}
-          </span>
-        ))}
-        <button type="button" onClick={() => void load(true)} disabled={loading} className="underline disabled:opacity-50">
+        </p>
+        <button
+          type="button"
+          onClick={() => void load(true)}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 ring-1 ring-zinc-300 hover:bg-zinc-100 disabled:opacity-50 dark:ring-slate-700 dark:hover:bg-slate-800"
+        >
+          <span aria-hidden="true" className={loading ? 'animate-spin' : ''}>↻</span>
           Rafraîchir
         </button>
-        {loading && <span>lecture…</span>}
       </div>
 
       {data.skipped.length > 0 && (
-        <p className="text-sm text-amber-700 dark:text-amber-400">
-          ⚠ Sources non lues, la clé n’a pas les droits : {data.skipped.map((s) => SOURCE_LABELS[s] ?? s).join(', ')}.{' '}
-          <button type="button" onClick={onSettings} className="underline">
+        <p className="rounded-lg bg-amber-50 px-4 py-2.5 text-sm text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900">
+          Sources non lues, la clé n’a pas les droits : {data.skipped.map((s) => SOURCE_LABELS[s] ?? s).join(', ')}.{' '}
+          <button type="button" onClick={onSettings} className="font-medium underline">
             Réglages
           </button>
         </p>
       )}
       {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
 
-      <p className="text-lg">
-        Gain possible : <strong className="tabular-nums text-zinc-900 dark:text-slate-100"><Coins value={potential} signed /></strong>
-        <span className="text-sm text-zinc-500 dark:text-slate-400"> en suivant les recommandations (médiane, par rapport à tout vendre)</span>
-      </p>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <section aria-labelledby="gain-title" className={`${CARD} sm:col-span-2`}>
+          <h2 id="gain-title" className={CARD_TITLE}>
+            Gain possible
+          </h2>
+          <p className="mt-1 text-3xl font-semibold text-emerald-700 dark:text-emerald-400">
+            <Coins value={potential} signed />
+          </p>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-slate-400">
+            {toPromote} matériau{toPromote > 1 ? 'x' : ''} sur {data.materials.length} à promouvoir. Gain médian en suivant les recommandations, par rapport à tout vendre.
+          </p>
+        </section>
+
+        {(data.spiritShards !== null || data.bound.length > 0) && (
+          <section aria-labelledby="forge-title" className={CARD}>
+            <h2 id="forge-title" className={CARD_TITLE}>
+              Pour la forge
+            </h2>
+            <ul className="mt-2 flex flex-col gap-3">
+              {data.spiritShards !== null && (
+                <li className="flex items-center gap-3">
+                  <img src={SPIRIT_SHARD_ICON} alt="" className="size-10 rounded" />
+                  <div>
+                    <p className="font-semibold tabular-nums text-zinc-900 dark:text-slate-100">
+                      {formatInt(data.spiritShards)} <span className="font-normal">éclats d’esprit</span>
+                    </p>
+                    <p className="text-sm text-zinc-500 dark:text-slate-400">soit {formatInt(data.spiritShards * 10)} pierres philosophales</p>
+                  </div>
+                </li>
+              )}
+              {data.bound.map((b) => (
+                <li key={b.item.id} className="flex items-center gap-3">
+                  <ItemIcon item={b.item} size="md" />
+                  <p className="font-semibold tabular-nums text-zinc-900 dark:text-slate-100">
+                    {formatInt(b.quantity)} <span className="font-normal">{b.item.name}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
 
       {data.materials.length === 0 ? (
         <p>Aucun matériau promouvable dans ton stock.</p>
