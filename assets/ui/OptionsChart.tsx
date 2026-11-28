@@ -27,6 +27,10 @@ const ROW = 'grid grid-cols-[1fr_auto] items-center gap-x-4 sm:grid-cols-[8rem_1
 const PLOT = 'relative col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1'
 
 /** Position d'un libellé : centré, mais calé à gauche ou à droite près des bords pour ne pas déborder. */
+/** Infobulle de largeur fixe centrée sur le point, bornée à la zone du graphique. */
+const TOOLTIP_WIDTH = '14rem'
+export const tooltipLeft = (left: string) => `clamp(0px, calc(${left} - ${TOOLTIP_WIDTH} / 2), calc(100% - min(${TOOLTIP_WIDTH}, 100%)))`
+
 const anchor = (pct: number) => (pct < 12 ? 'translate-x-0' : pct > 88 ? '-translate-x-full' : '-translate-x-1/2')
 
 /**
@@ -103,10 +107,16 @@ export function OptionsChart({ comparison }: { comparison: OptionsComparison }) 
           {active === i && (
             <div
               role="tooltip"
-              className={`absolute bottom-full z-20 mb-1 rounded bg-zinc-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow dark:bg-slate-100 dark:text-slate-900 ${anchor(pct(o.value.median))}`}
-              style={{ left: x(o.value.median) }}
+              className="absolute bottom-full z-20 mb-1 w-56 max-w-full rounded bg-zinc-900 px-2 py-1 text-xs text-white shadow dark:bg-slate-100 dark:text-slate-900"
+              style={{ left: tooltipLeft(x(o.value.median)) }}
             >
-              8 fois sur 10 entre <Coins value={o.value.p10} /> et <Coins value={o.value.p90} /> · médiane <strong><Coins value={o.value.median} /></strong>
+              <span className="block font-semibold">8 fois sur 10</span>
+              <span className="block whitespace-nowrap">
+                <Coins value={o.value.p10} /> à <Coins value={o.value.p90} />
+              </span>
+              <span className="block">
+                médiane <strong><Coins value={o.value.median} /></strong>
+              </span>
             </div>
           )}
         </div>

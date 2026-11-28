@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { boneChipOptions, longBoneOptions } from '../test-fixtures'
-import { niceTicks, OptionsChart } from './OptionsChart'
+import { niceTicks, OptionsChart, tooltipLeft } from './OptionsChart'
 
 describe('OptionsChart', () => {
   it('compare chaque option à « vendre », valeurs écrites en clair', () => {
@@ -18,13 +18,18 @@ describe('OptionsChart', () => {
     expect(within(row).getByTestId('vs-sell').textContent).toBe('+8 or 40 a 28 c vs vendre')
   })
 
+  it('borne l’infobulle au graphique pour qu’elle ne déborde pas', () => {
+    expect(tooltipLeft('95.00%')).toBe('clamp(0px, calc(95.00% - 14rem / 2), calc(100% - min(14rem, 100%)))')
+  })
+
   it('détaille la fourchette au survol ou au clavier', () => {
     render(<OptionsChart comparison={longBoneOptions()} />)
 
     const row = screen.getByRole('group', { name: /Promouvoir/ })
     expect(screen.queryByRole('tooltip')).toBeNull()
     fireEvent.focus(row)
-    expect(screen.getByRole('tooltip').textContent).toBe('8 fois sur 10 entre 18 or 84 a 45 c et 25 or 16 a 25 c · médiane 22 or 7 a 37 c')
+    const tooltip = screen.getByRole('tooltip')
+    expect(tooltip.textContent).toBe('8 fois sur 1018 or 84 a 45 c à 25 or 16 a 25 cmédiane 22 or 7 a 37 c')
     fireEvent.blur(row)
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
