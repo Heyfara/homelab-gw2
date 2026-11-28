@@ -3,8 +3,23 @@ import { formatInt } from './format'
 import { ItemIcon } from './ItemIcon'
 import { optionSummary, optionTitle } from './optionTitle'
 import { Coins } from './Coins'
+import { RecordLink } from './RecordLink'
 
-export function OptionCard({ option: o, comparison, recommended }: { option: Option; comparison: OptionsComparison; recommended: boolean }) {
+export function OptionCard({
+  option: o,
+  comparison,
+  recommended,
+  recordHref,
+  onRecord,
+}: {
+  option: Option
+  comparison: OptionsComparison
+  recommended: boolean
+  /** Saisie du résultat : 1re promotion de l'option (recette, nombre de promotions). */
+  recordHref?: (recipeId: string, promotions: number) => string
+  onRecord?: (recipeId: string, promotions: number) => void
+}) {
+  const first = o.kind !== 'sell' && o.available ? o.recipes[0] : undefined
   const title = optionTitle(o, comparison)
   const titleId = `option-${comparison.options.indexOf(o)}`
   const summary = o.available ? optionSummary({ ...o, outputQuantity: o.outputQuantity?.median ?? null }) : null
@@ -119,6 +134,11 @@ export function OptionCard({ option: o, comparison, recommended }: { option: Opt
             <p className="text-sm text-amber-700 dark:text-amber-400">
               ⚠ Le carnet du comptoir ne suffit pas pour {formatInt(o.unfilled)} exemplaires.
             </p>
+          )}
+          {first && recordHref && onRecord && (
+            <div className="mt-auto">
+              <RecordLink href={recordHref(first.id, o.promotions)} onClick={() => onRecord(first.id, o.promotions)} />
+            </div>
           )}
         </>
       )}

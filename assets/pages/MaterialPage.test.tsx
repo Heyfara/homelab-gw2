@@ -40,6 +40,18 @@ describe('MaterialPage', () => {
     expect(screen.getByRole('img', { name: /Comparaison des options/ })).toBeTruthy()
   })
 
+  it('mène à la saisie du résultat d’une option', async () => {
+    const onRecord = vi.fn()
+    render(<MaterialPage slug="alice" itemId={24341} onRecord={onRecord} />)
+
+    const recommended = await screen.findByRole('article', { name: /Promouvoir/ })
+    const link = within(recommended).getByRole('link', { name: 'Saisir le résultat' })
+    expect(link.getAttribute('href')).toBe('/alice/promotions?recette=large-bone-to-ancient-bone&promotions=20')
+    fireEvent.click(link)
+    expect(onRecord).toHaveBeenCalledWith('large-bone-to-ancient-bone', 20)
+    expect(within(screen.getByRole('article', { name: /Vendre/ })).queryByRole('link', { name: /Saisir/ })).toBeNull()
+  })
+
   it('recalcule pour une autre quantité et un autre mode', async () => {
     render(<MaterialPage slug="alice" itemId={24341} />)
     await screen.findByRole('article', { name: /Promouvoir/ })

@@ -60,6 +60,13 @@ describe('ObservationsPage', () => {
     expect(screen.getAllByRole('row', { name: /Chute de laine/ })).toHaveLength(2)
   })
 
+  it('préremplit le nombre de promotions venu de « Mon stock »', async () => {
+    render(<ObservationsPage slug="alice" initialRecipe="jute-scrap-to-wool-scrap" initialPromotions={25} />)
+
+    expect(((await screen.findByLabelText('Recette')) as HTMLSelectElement).value).toBe('jute-scrap-to-wool-scrap')
+    expect((screen.getByLabelText('Promotions') as HTMLInputElement).value).toBe('25')
+  })
+
   it('affiche le refus du serveur', async () => {
     render(<ObservationsPage slug="alice" initialRecipe="jute-scrap-to-wool-scrap" />)
 

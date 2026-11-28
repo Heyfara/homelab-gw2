@@ -15,7 +15,7 @@ const luckLabel = (luck: number) => (
 )
 
 /** « Mes promotions » : saisir un résultat, voir profit réel et chance (docs/spec.md § 5, écran 4). */
-export function ObservationsPage({ slug, initialRecipe }: { slug: string; initialRecipe?: string }) {
+export function ObservationsPage({ slug, initialRecipe, initialPromotions }: { slug: string; initialRecipe?: string; initialPromotions?: number }) {
   const url = `/api/profiles/${slug}/observations`
   const recipes = useJson<Recipe[]>('/api/recipes')
   const [entries, setEntries] = useState<Observation[] | null>(null)
@@ -39,7 +39,7 @@ export function ObservationsPage({ slug, initialRecipe }: { slug: string; initia
 
   return (
     <div className="flex flex-col gap-6">
-      {recipes.data && <EntryForm url={url} recipes={recipes.data} initialRecipe={initialRecipe} onSaved={reload} />}
+      {recipes.data && <EntryForm url={url} recipes={recipes.data} initialRecipe={initialRecipe} initialPromotions={initialPromotions} onSaved={reload} />}
 
       {error && <p className="text-red-700 dark:text-red-400">{error}</p>}
       {entries && entries.length === 0 && <p>Aucune saisie pour l’instant.</p>}
@@ -83,9 +83,21 @@ export function ObservationsPage({ slug, initialRecipe }: { slug: string; initia
   )
 }
 
-function EntryForm({ url, recipes, initialRecipe, onSaved }: { url: string; recipes: Recipe[]; initialRecipe?: string; onSaved: () => void }) {
+function EntryForm({
+  url,
+  recipes,
+  initialRecipe,
+  initialPromotions,
+  onSaved,
+}: {
+  url: string
+  recipes: Recipe[]
+  initialRecipe?: string
+  initialPromotions?: number
+  onSaved: () => void
+}) {
   const [recipeId, setRecipeId] = useState(initialRecipe ?? recipes[0]?.id ?? '')
-  const [promotions, setPromotions] = useState('1')
+  const [promotions, setPromotions] = useState(String(initialPromotions ?? 1))
   const [quantity, setQuantity] = useState('')
   const [status, setStatus] = useState<{ ok: boolean; text: ReactNode } | null>(null)
   const [busy, setBusy] = useState(false)

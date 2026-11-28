@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { usePath } from './hooks/usePath'
+import { recordPath } from './paths'
 import { useProfiles } from './hooks/useProfiles'
 import { ProfilePicker } from './layout/ProfilePicker'
 import { Shell } from './layout/Shell'
@@ -31,13 +32,16 @@ const remembered = {
   },
 }
 
-/** Quantité passée dans l'adresse (?quantite=610, depuis « Mon stock »). */
-const initialQuantity = () => {
-  const n = Number(new URLSearchParams(window.location.search).get('quantite'))
+/** Entier positif passé dans l'adresse (?quantite=610, ?promotions=25…). */
+const positiveParam = (name: string) => {
+  const n = Number(new URLSearchParams(window.location.search).get(name))
   return Number.isInteger(n) && n >= 1 ? n : undefined
 }
 
-/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements(/:recette), /:profil/materiau/:id (options), /:profil/reglages. */
+/** Quantité passée dans l'adresse (?quantite=610, depuis « Mon stock »). */
+const initialQuantity = () => positiveParam('quantite')
+
+/** Écrans : / (choix du profil), /:profil (son stock), /:profil/rendements(/:recette), /:profil/materiau/:id (options), /:profil/promotions(?recette=…&promotions=…), /:profil/reglages. */
 export function App() {
   const [path, navigate] = usePath()
   const { profiles, error } = useProfiles()
@@ -83,20 +87,29 @@ export function App() {
   const tab = page === 'rendements' || page === 'promotions' || page === 'reglages' ? page : 'stock'
   const materialId = page === 'materiau' && recipeId && /^\d+$/.test(recipeId) ? Number(recipeId) : null
   const base = `/${profile.slug}/rendements`
+  const toRecord = (recipeId: string, promotions: number) => navigate(recordPath(profile.slug, recipeId, promotions))
 
   return (
     <Shell profile={profile} tab={tab} onNavigate={navigate} onChangeProfile={toPicker}>
-      {tab === 'stock' && materialId && <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} initialQuantity={initialQuantity()} />}
+      {tab === 'stock' && materialId && (
+        <MaterialPage key={materialId} slug={profile.slug} itemId={materialId} initialQuantity={initialQuantity()} onRecord={toRecord} />
+      )}
       {tab === 'stock' && !materialId && (
         <StockPage
           slug={profile.slug}
           onOpen={(itemId, quantity) => navigate(`/${profile.slug}/materiau/${itemId}?quantite=${quantity}`)}
+          onRecord={toRecord}
           onSettings={() => navigate(`/${profile.slug}/reglages`)}
         />
       )}
       {tab === 'reglages' && <SettingsPage slug={profile.slug} />}
       {tab === 'promotions' && (
-        <ObservationsPage slug={profile.slug} initialRecipe={new URLSearchParams(window.location.search).get('recette') ?? undefined} />
+        <ObservationsPage
+          key={window.location.search}
+          slug={profile.slug}
+          initialRecipe={new URLSearchParams(window.location.search).get('recette') ?? undefined}
+          initialPromotions={positiveParam('promotions')}
+        />
       )}
       {tab === 'rendements' && !recipeId && <RecipesPage onOpen={(id) => navigate(`${base}/${id}`)} />}
       {tab === 'rendements' && recipeId && <RecipeDetailPage

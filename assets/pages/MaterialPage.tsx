@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useJson } from '../hooks/useJson'
 import type { OptionsComparison, PriceMode } from '../http/types'
 import { ItemIcon } from '../ui/ItemIcon'
+import { recordPath } from '../paths'
 import { OptionCard } from '../ui/OptionCard'
 import { OptionsChart } from '../ui/OptionsChart'
 import { Quantity } from '../ui/Quantity'
@@ -16,7 +17,17 @@ const intIn = (value: string, max: number) => {
 }
 
 /** Détail d'un matériau : vendre, promouvoir ou enchaîner (docs/spec.md § 5, écran 2). */
-export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: string; itemId: number; initialQuantity?: number }) {
+export function MaterialPage({
+  slug,
+  itemId,
+  initialQuantity = 1000,
+  onRecord,
+}: {
+  slug: string
+  itemId: number
+  initialQuantity?: number
+  onRecord?: (recipeId: string, promotions: number) => void
+}) {
   const [quantityInput, setQuantityInput] = useState(String(initialQuantity))
   const [promotionsInput, setPromotionsInput] = useState('')
   const [mode, setMode] = useState<PriceMode | null>(null)
@@ -130,7 +141,14 @@ export function MaterialPage({ slug, itemId, initialQuantity = 1000 }: { slug: s
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {data.options.map((o, i) => (
-          <OptionCard key={i} option={o} comparison={data} recommended={i === data.recommended} />
+          <OptionCard
+            key={i}
+            option={o}
+            comparison={data}
+            recommended={i === data.recommended}
+            recordHref={(recipeId, promotions) => recordPath(slug, recipeId, promotions)}
+            onRecord={onRecord}
+          />
         ))}
       </div>
 

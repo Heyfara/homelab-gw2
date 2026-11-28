@@ -6,6 +6,8 @@ import { ItemIcon } from '../ui/ItemIcon'
 import { optionSummary } from '../ui/optionTitle'
 import { Quantity } from '../ui/Quantity'
 import { Coins } from '../ui/Coins'
+import { RecordLink } from '../ui/RecordLink'
+import { recordPath } from '../paths'
 
 const SOURCE_LABELS: Record<string, string> = {
   materials: 'stockage de matériaux',
@@ -38,7 +40,17 @@ function formatTime(iso: string): string {
 }
 
 /** « Mon stock » (docs/spec.md § 5, écran 1) : accueil d'un profil. */
-export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: (itemId: number, quantity: number) => void; onSettings: () => void }) {
+export function StockPage({
+  slug,
+  onOpen,
+  onRecord,
+  onSettings,
+}: {
+  slug: string
+  onOpen: (itemId: number, quantity: number) => void
+  onRecord: (recipeId: string, promotions: number) => void
+  onSettings: () => void
+}) {
   const [data, setData] = useState<StockOverview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -209,6 +221,9 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
                     </span>
                     {m.best.riskierThanSelling && m.best.gain > 0 && <span className="ml-2 text-xs text-amber-700 dark:text-amber-400">⚠ risqué</span>}
                     {optionSummary(m.best) && <p className="mt-1 text-xs text-zinc-500 dark:text-slate-400">{optionSummary(m.best)}</p>}
+                    {m.best.kind !== 'sell' && m.best.recipes[0] && (
+                      <RecordLink href={recordPath(slug, m.best.recipes[0], m.best.promotions)} onClick={() => onRecord(m.best.recipes[0]!, m.best.promotions)} />
+                    )}
                   </td>
                   <td className="px-3 py-2 text-right font-semibold whitespace-nowrap tabular-nums text-zinc-900 dark:text-slate-100">
                     {m.best.gain === 0 ? '—' : <Coins value={m.best.gain} signed />}
