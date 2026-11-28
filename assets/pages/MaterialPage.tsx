@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useJson } from '../hooks/useJson'
-import type { OptionsComparison, PriceMode } from '../http/types'
+import type { OptionsComparison, PriceMode, Recipe } from '../http/types'
 import { ItemIcon } from '../ui/ItemIcon'
-import { recordPath } from '../paths'
+import { EntryForm } from '../ui/EntryForm'
 import { OptionCard } from '../ui/OptionCard'
 import { OptionsChart } from '../ui/OptionsChart'
 import { Quantity } from '../ui/Quantity'
@@ -21,12 +21,10 @@ export function MaterialPage({
   slug,
   itemId,
   initialQuantity = 1000,
-  onRecord,
 }: {
   slug: string
   itemId: number
   initialQuantity?: number
-  onRecord?: (recipeId: string, promotions: number) => void
 }) {
   const [quantityInput, setQuantityInput] = useState(String(initialQuantity))
   const [promotionsInput, setPromotionsInput] = useState('')
@@ -37,6 +35,9 @@ export function MaterialPage({
   if (query.promotions) params.set('promotions', String(query.promotions))
   if (mode) params.set('mode', mode)
   const { data, error, loading, refreshing } = useJson<OptionsComparison>(`/api/profiles/${slug}/materials/${itemId}/options?${params}`)
+  const recipes = useJson<Recipe[]>('/api/recipes')
+  // Saisie demandée depuis une carte d'option ; n change à chaque demande (remise à zéro du formulaire).
+  const [entry, setEntry] = useState<{ recipeId: string; promotions: number; n: number } | null>(null)
 
   const changeQuantity = (value: string) => {
     setQuantityInput(value)
@@ -54,6 +55,12 @@ export function MaterialPage({
   if (!data) return <p className="text-zinc-500">Calcul…</p>
 
   const currentMode = mode ?? data.mode
+  // Recettes de ce matériau et 2es étapes des enchaînements.
+  const firsts = (recipes.data ?? []).filter((r) => r.input.id === itemId)
+  const firstOutputs = new Set(firsts.map((r) => r.output.id))
+  const related = (recipes.data ?? []).filter((r) => r.input.id === itemId || firstOutputs.has(r.input.id))
+  const suggested = [data.options[data.recommended], ...data.options].find((o) => o && o.kind !== 'sell' && o.available && o.recipes[0])
+  const target = entry ?? (suggested ? { recipeId: suggested.recipes[0]!.id, promotions: suggested.promotions, n: 0 } : null)
   const input = 'w-32 rounded border bg-transparent px-2 py-1 tabular-nums'
 
   return (
@@ -146,11 +153,21 @@ export function MaterialPage({
             option={o}
             comparison={data}
             recommended={i === data.recommended}
-            recordHref={(recipeId, promotions) => recordPath(slug, recipeId, promotions)}
-            onRecord={onRecord}
+            onRecord={(recipeId, promotions) => setEntry((e) => ({ recipeId, promotions, n: (e?.n ?? 0) + 1 }))}
           />
         ))}
       </div>
+
+      {related.length > 0 && (
+        <EntryForm
+          key={target ? `${target.recipeId}-${target.promotions}-${target.n}` : 'aucune'}
+          url={`/api/profiles/${slug}/observations`}
+          recipes={related}
+          initialRecipe={target?.recipeId}
+          initialPromotions={target?.promotions}
+          autoFocus={(target?.n ?? 0) > 0}
+        />
+      )}
 
       <SalesPanel slug={slug} itemId={itemId} />
     </div>

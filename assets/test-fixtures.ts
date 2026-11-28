@@ -81,6 +81,16 @@ const bone = (id: number, name: string, tier: number | null) => ({ id, name, ico
 const longBone = bone(24341, 'Os long', 5)
 const ancientBone = bone(24358, 'Os ancien', 6)
 
+export const ancientBoneRecipe: Recipe = {
+  ...boneRecipe,
+  id: 'large-bone-to-ancient-bone',
+  input: longBone,
+  output: ancientBone,
+  tierFrom: 5,
+  minimum: 5,
+  yieldGroup: '50x5',
+}
+
 /** Os longs : promouvoir rapporte, réponse de /api/profiles/{slug}/materials/{id}/options. */
 export const longBoneOptions = (mode: 'instant' | 'patient' = 'instant', quantity = 5000): OptionsComparison => ({
   material: longBone,

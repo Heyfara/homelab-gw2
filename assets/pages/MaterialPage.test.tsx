@@ -1,14 +1,21 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { boneChipOptions, longBoneOptions } from '../test-fixtures'
+import { ancientBoneRecipe, boneChipOptions, longBoneOptions, observation, woolRecipe } from '../test-fixtures'
 import { MaterialPage } from './MaterialPage'
 
 const urls: URL[] = []
+const posts: unknown[] = []
 
 beforeEach(() => {
   urls.length = 0
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+  posts.length = 0
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = new URL(String(input), 'http://localhost')
+    if (url.pathname === '/api/recipes') return Response.json([woolRecipe, ancientBoneRecipe])
+    if (url.pathname === '/api/profiles/alice/observations' && init?.method === 'POST') {
+      posts.push(JSON.parse(String(init.body)))
+      return Response.json(observation(2, 400, 1500), { status: 201 })
+    }
     if (url.pathname.endsWith('/options')) urls.push(url)
     if (url.pathname === '/api/profiles/alice/materials/24341/options') {
       const mode = (url.searchParams.get('mode') ?? 'instant') as 'instant' | 'patient'
@@ -40,16 +47,33 @@ describe('MaterialPage', () => {
     expect(screen.getByRole('img', { name: /Comparaison des options/ })).toBeTruthy()
   })
 
-  it('mène à la saisie du résultat d’une option', async () => {
-    const onRecord = vi.fn()
-    render(<MaterialPage slug="alice" itemId={24341} onRecord={onRecord} />)
+  it('saisit le résultat de la promotion recommandée sans quitter le détail', async () => {
+    render(<MaterialPage slug="alice" itemId={24341} />)
 
-    const recommended = await screen.findByRole('article', { name: /Promouvoir/ })
-    const link = within(recommended).getByRole('link', { name: 'Saisir le résultat' })
-    expect(link.getAttribute('href')).toBe('/alice/promotions?recette=large-bone-to-ancient-bone&promotions=20')
-    fireEvent.click(link)
-    expect(onRecord).toHaveBeenCalledWith('large-bone-to-ancient-bone', 20)
-    expect(within(screen.getByRole('article', { name: /Vendre/ })).queryByRole('link', { name: /Saisir/ })).toBeNull()
+    const form = await screen.findByRole('region', { name: 'Saisir un résultat' })
+    const recipe = (await within(form).findByLabelText('Recette')) as HTMLSelectElement
+    expect(recipe.value).toBe('large-bone-to-ancient-bone')
+    expect(Array.from(recipe.options).map((o) => o.value)).toEqual(['large-bone-to-ancient-bone'])
+    expect((within(form).getByLabelText('Promotions') as HTMLInputElement).value).toBe('20')
+
+    fireEvent.change(within(form).getByLabelText('Quantité obtenue'), { target: { value: '400' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() => expect(posts).toEqual([{ recipeId: 'large-bone-to-ancient-bone', promotions: 20, quantity: 400 }]))
+    expect(await within(form).findByText(/^Enregistré, chanceux/)).toBeTruthy()
+  })
+
+  it('remplit la saisie depuis une carte d’option', async () => {
+    render(<MaterialPage slug="alice" itemId={24341} />)
+
+    const card = await screen.findByRole('article', { name: /Promouvoir/ })
+    await screen.findByLabelText('Recette')
+    fireEvent.click(within(card).getByRole('button', { name: 'Saisir le résultat' }))
+
+    const form = screen.getByRole('region', { name: 'Saisir un résultat' })
+    await waitFor(() => expect(document.activeElement).toBe(within(form).getByLabelText('Quantité obtenue')))
+    expect((within(form).getByLabelText('Promotions') as HTMLInputElement).value).toBe('20')
+    expect(within(screen.getByRole('article', { name: /Vendre/ })).queryByRole('button', { name: /Saisir/ })).toBeNull()
   })
 
   it('recalcule pour une autre quantité et un autre mode', async () => {
@@ -76,7 +100,7 @@ describe('MaterialPage', () => {
 
   it('pas d’avertissement de risque pour une option qui perd déjà en médiane', async () => {
     const losing = { ...boneChipOptions, options: boneChipOptions.options.map((o) => (o.kind === 'chain' ? { ...o, gain: { p10: -9, median: -5, p90: -1 } } : o)) }
-    vi.mocked(fetch).mockImplementation(async () => Response.json(losing))
+    vi.mocked(fetch).mockImplementation(async (input) => (String(input).includes('/options') ? Response.json(losing) : new Response(null, { status: 404 })))
     render(<MaterialPage slug="alice" itemId={24342} />)
 
     const chain = await screen.findByRole('article', { name: /Enchaîner/ })
