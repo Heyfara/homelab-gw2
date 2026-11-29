@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+    # Base SQLite si GW2_DATABASE_PATH est vide. En prod : un volume privé, sauvegardé.
+    gw2.database_default_path: '%kernel.project_dir%/var/data/gw2.sqlite'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+    # Construit depuis GW2_PROFILES (voir .env).
+    App\Profile\Profiles:
+        factory: ['App\Profile\Profiles', 'fromString']
+        arguments: ['%env(GW2_PROFILES)%']
+
+    # Recettes et objets (data/recipes.yaml), relus à chaque requête : 450 lignes,
+    # négligeable devant les appels à l'API GW2.
+    App\Catalog\Catalog:
+        factory: ['@App\Catalog\CatalogLoader', 'load']
+        arguments: ['%kernel.project_dir%/data/recipes.yaml']
+
+when@test:
+    parameters:
+        gw2.database_default_path: '%kernel.cache_dir%/gw2.sqlite'

@@ -1,0 +1,21 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+    # API sans état : pas de session.
+    session: false
+
+    http_client:
+        default_options:
+            timeout: 10
+        scoped_clients:
+            # API officielle GW2 : Gw2Api le reçoit sous le nom $gw2Client.
+            gw2.client:
+                base_uri: 'https://api.guildwars2.com'
+                headers:
+                    Accept: 'application/json'
+
+when@test:
+    framework:
+        test: true
+        http_client:
+            mock_response_factory: App\Tests\Http\FakeGw2Api

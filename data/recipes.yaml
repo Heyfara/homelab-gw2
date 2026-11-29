@@ -1,0 +1,451 @@
+# Promotions de matériaux à la Forge mystique (périmètre v1 : docs/spec.md § 2).
+#
+# Source : page « Mystic Forge/Material Promotion » du wiki officiel GW2,
+# révision 3203734 (data/sources/wiki-material-promotion-oldid3203734.html),
+# relevée le 2026-11-27. Ids lus sur le wiki (« Has game id ») et vérifiés
+# contre /v2/items le même jour (noms anglais identiques).
+#
+# - tier : palier GW2 du matériau (1 à 6). Le fer (minerai et lingot) sert aux
+#   paliers 2 et 3 : on garde le palier où il est produit (2). Le palier d'une
+#   recette est déduit de celui de son produit.
+# - minimum : quantité garantie, le « (xN) » du wiki.
+# - ingredients : quantités par promotion, l'ordre du wiki.
+
+# Ingrédients liés au compte, absents du comptoir : valeur fixée par profil.
+bound:
+  "Philosopher's Stone": 20796
+  Mystic Crystal: 20799
+
+families:
+  cloth-scrap:
+    category: common
+    items:
+      Jute Scrap: { id: 19718, tier: 1 }
+      Wool Scrap: { id: 19739, tier: 2 }
+      Cotton Scrap: { id: 19741, tier: 3 }
+      Linen Scrap: { id: 19743, tier: 4 }
+      Silk Scrap: { id: 19748, tier: 5 }
+      Gossamer Scrap: { id: 19745, tier: 6 }
+    recipes:
+      - output: Wool Scrap
+        minimum: 40
+        ingredients: { Jute Scrap: 250, Wool Scrap: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Cotton Scrap
+        minimum: 40
+        ingredients: { Wool Scrap: 250, Cotton Scrap: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Linen Scrap
+        minimum: 40
+        ingredients: { Cotton Scrap: 250, Linen Scrap: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 3 }
+      - output: Silk Scrap
+        minimum: 40
+        ingredients: { Linen Scrap: 250, Silk Scrap: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Gossamer Scrap
+        minimum: 10
+        ingredients: { Silk Scrap: 250, Gossamer Scrap: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  leather-section:
+    category: common
+    items:
+      Rawhide Leather Section: { id: 19719, tier: 1 }
+      Thin Leather Section: { id: 19728, tier: 2 }
+      Coarse Leather Section: { id: 19730, tier: 3 }
+      Rugged Leather Section: { id: 19731, tier: 4 }
+      Thick Leather Section: { id: 19729, tier: 5 }
+      Hardened Leather Section: { id: 19732, tier: 6 }
+    recipes:
+      - output: Thin Leather Section
+        minimum: 40
+        ingredients: { Rawhide Leather Section: 250, Thin Leather Section: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Coarse Leather Section
+        minimum: 40
+        ingredients: { Thin Leather Section: 250, Coarse Leather Section: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Rugged Leather Section
+        minimum: 40
+        ingredients: { Coarse Leather Section: 250, Rugged Leather Section: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 3 }
+      - output: Thick Leather Section
+        minimum: 40
+        ingredients: { Rugged Leather Section: 250, Thick Leather Section: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Hardened Leather Section
+        minimum: 10
+        ingredients: { Thick Leather Section: 250, Hardened Leather Section: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  ore:
+    category: common
+    items:
+      Copper Ore: { id: 19697, tier: 1 }
+      Silver Ore: { id: 19703, tier: 2 }
+      Iron Ore: { id: 19699, tier: 2 }
+      Gold Ore: { id: 19698, tier: 3 }
+      Platinum Ore: { id: 19702, tier: 4 }
+      Mithril Ore: { id: 19700, tier: 5 }
+      Orichalcum Ore: { id: 19701, tier: 6 }
+    recipes:
+      - output: Iron Ore
+        minimum: 40
+        ingredients: { Copper Ore: 250, Iron Ore: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Gold Ore
+        minimum: 40
+        ingredients: { Silver Ore: 250, Gold Ore: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Platinum Ore
+        minimum: 20
+        ingredients: { Iron Ore: 250, Platinum Ore: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Platinum Ore
+        minimum: 40
+        ingredients: { Platinum Ore: 1, Gold Ore: 250, Pile of Luminous Dust: 5, "Philosopher's Stone": 4 }
+      - output: Mithril Ore
+        minimum: 40
+        ingredients: { Platinum Ore: 250, Mithril Ore: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Orichalcum Ore
+        minimum: 10
+        ingredients: { Mithril Ore: 250, Orichalcum Ore: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  wood-log:
+    category: common
+    items:
+      Green Wood Log: { id: 19723, tier: 1 }
+      Soft Wood Log: { id: 19726, tier: 2 }
+      Seasoned Wood Log: { id: 19727, tier: 3 }
+      Hard Wood Log: { id: 19724, tier: 4 }
+      Elder Wood Log: { id: 19722, tier: 5 }
+      Ancient Wood Log: { id: 19725, tier: 6 }
+    recipes:
+      - output: Soft Wood Log
+        minimum: 40
+        ingredients: { Green Wood Log: 250, Soft Wood Log: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Seasoned Wood Log
+        minimum: 40
+        ingredients: { Soft Wood Log: 250, Seasoned Wood Log: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Hard Wood Log
+        minimum: 40
+        ingredients: { Seasoned Wood Log: 250, Hard Wood Log: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 3 }
+      - output: Elder Wood Log
+        minimum: 40
+        ingredients: { Hard Wood Log: 250, Elder Wood Log: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Ancient Wood Log
+        minimum: 10
+        ingredients: { Elder Wood Log: 250, Ancient Wood Log: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  cloth-bolt:
+    category: refined
+    items:
+      Bolt of Jute: { id: 19720, tier: 1 }
+      Bolt of Wool: { id: 19740, tier: 2 }
+      Bolt of Cotton: { id: 19742, tier: 3 }
+      Bolt of Linen: { id: 19744, tier: 4 }
+      Bolt of Silk: { id: 19747, tier: 5 }
+      Bolt of Gossamer: { id: 19746, tier: 6 }
+    recipes:
+      - output: Bolt of Wool
+        minimum: 40
+        ingredients: { Bolt of Jute: 250, Bolt of Wool: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 2 }
+      - output: Bolt of Cotton
+        minimum: 40
+        ingredients: { Bolt of Wool: 250, Bolt of Cotton: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 4 }
+      - output: Bolt of Linen
+        minimum: 40
+        ingredients: { Bolt of Cotton: 250, Bolt of Linen: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 6 }
+      - output: Bolt of Silk
+        minimum: 40
+        ingredients: { Bolt of Linen: 250, Bolt of Silk: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 8 }
+      - output: Bolt of Gossamer
+        minimum: 10
+        ingredients: { Bolt of Silk: 250, Bolt of Gossamer: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 10 }
+
+  leather-square:
+    category: refined
+    items:
+      Stretched Rawhide Leather Square: { id: 19738, tier: 1 }
+      Cured Thin Leather Square: { id: 19733, tier: 2 }
+      Cured Coarse Leather Square: { id: 19734, tier: 3 }
+      Cured Rugged Leather Square: { id: 19736, tier: 4 }
+      Cured Thick Leather Square: { id: 19735, tier: 5 }
+      Cured Hardened Leather Square: { id: 19737, tier: 6 }
+    recipes:
+      - output: Cured Thin Leather Square
+        minimum: 40
+        ingredients: { Stretched Rawhide Leather Square: 250, Cured Thin Leather Square: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 2 }
+      - output: Cured Coarse Leather Square
+        minimum: 40
+        ingredients: { Cured Thin Leather Square: 250, Cured Coarse Leather Square: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 4 }
+      - output: Cured Rugged Leather Square
+        minimum: 40
+        ingredients: { Cured Coarse Leather Square: 250, Cured Rugged Leather Square: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 6 }
+      - output: Cured Thick Leather Square
+        minimum: 40
+        ingredients: { Cured Rugged Leather Square: 250, Cured Thick Leather Square: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 8 }
+      - output: Cured Hardened Leather Square
+        minimum: 10
+        ingredients: { Cured Thick Leather Square: 250, Cured Hardened Leather Square: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 10 }
+
+  ingot:
+    category: refined
+    items:
+      Copper Ingot: { id: 19680, tier: 1 }
+      Bronze Ingot: { id: 19679, tier: 1 }
+      Silver Ingot: { id: 19687, tier: 2 }
+      Iron Ingot: { id: 19683, tier: 2 }
+      Gold Ingot: { id: 19682, tier: 3 }
+      Steel Ingot: { id: 19688, tier: 3 }
+      Platinum Ingot: { id: 19686, tier: 4 }
+      Darksteel Ingot: { id: 19681, tier: 4 }
+      Mithril Ingot: { id: 19684, tier: 5 }
+      Orichalcum Ingot: { id: 19685, tier: 6 }
+    recipes:
+      - output: Silver Ingot
+        minimum: 40
+        ingredients: { Copper Ingot: 250, Silver Ingot: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 2 }
+      - output: Iron Ingot
+        minimum: 40
+        ingredients: { Bronze Ingot: 250, Iron Ingot: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 2 }
+      - output: Gold Ingot
+        minimum: 40
+        ingredients: { Silver Ingot: 250, Gold Ingot: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 4 }
+      - output: Steel Ingot
+        minimum: 40
+        ingredients: { Iron Ingot: 250, Steel Ingot: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 4 }
+      - output: Platinum Ingot
+        minimum: 40
+        ingredients: { Gold Ingot: 250, Platinum Ingot: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 6 }
+      - output: Mithril Ingot
+        minimum: 40
+        ingredients: { Darksteel Ingot: 250, Mithril Ingot: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 6 }
+      - output: Mithril Ingot
+        minimum: 40
+        ingredients: { Mithril Ingot: 1, Platinum Ingot: 250, Pile of Incandescent Dust: 5, "Philosopher's Stone": 8 }
+      - output: Orichalcum Ingot
+        minimum: 10
+        ingredients: { Mithril Ingot: 250, Orichalcum Ingot: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 10 }
+
+  wood-plank:
+    category: refined
+    items:
+      Green Wood Plank: { id: 19710, tier: 1 }
+      Soft Wood Plank: { id: 19713, tier: 2 }
+      Seasoned Wood Plank: { id: 19714, tier: 3 }
+      Hard Wood Plank: { id: 19711, tier: 4 }
+      Elder Wood Plank: { id: 19709, tier: 5 }
+      Ancient Wood Plank: { id: 19712, tier: 6 }
+    recipes:
+      - output: Soft Wood Plank
+        minimum: 40
+        ingredients: { Green Wood Plank: 250, Soft Wood Plank: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 2 }
+      - output: Seasoned Wood Plank
+        minimum: 40
+        ingredients: { Soft Wood Plank: 250, Seasoned Wood Plank: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 4 }
+      - output: Hard Wood Plank
+        minimum: 40
+        ingredients: { Seasoned Wood Plank: 250, Hard Wood Plank: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 6 }
+      - output: Elder Wood Plank
+        minimum: 40
+        ingredients: { Hard Wood Plank: 250, Elder Wood Plank: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 8 }
+      - output: Ancient Wood Plank
+        minimum: 10
+        ingredients: { Elder Wood Plank: 250, Ancient Wood Plank: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 10 }
+
+  bone:
+    category: fine
+    items:
+      Bone Chip: { id: 24342, tier: 1 }
+      Bone Shard: { id: 24343, tier: 2 }
+      Bone: { id: 24344, tier: 3 }
+      Heavy Bone: { id: 24345, tier: 4 }
+      Large Bone: { id: 24341, tier: 5 }
+      Ancient Bone: { id: 24358, tier: 6 }
+    recipes:
+      - output: Bone Shard
+        minimum: 7
+        ingredients: { Bone Chip: 50, Bone Shard: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Bone
+        minimum: 7
+        ingredients: { Bone Shard: 50, Bone: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Heavy Bone
+        minimum: 7
+        ingredients: { Bone: 50, Heavy Bone: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Large Bone
+        minimum: 7
+        ingredients: { Heavy Bone: 50, Large Bone: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Ancient Bone
+        minimum: 5
+        ingredients: { Large Bone: 50, Ancient Bone: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  claw:
+    category: fine
+    items:
+      Tiny Claw: { id: 24346, tier: 1 }
+      Small Claw: { id: 24347, tier: 2 }
+      Claw: { id: 24348, tier: 3 }
+      Sharp Claw: { id: 24349, tier: 4 }
+      Large Claw: { id: 24350, tier: 5 }
+      Vicious Claw: { id: 24351, tier: 6 }
+    recipes:
+      - output: Small Claw
+        minimum: 7
+        ingredients: { Tiny Claw: 50, Small Claw: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Claw
+        minimum: 7
+        ingredients: { Small Claw: 50, Claw: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Sharp Claw
+        minimum: 7
+        ingredients: { Claw: 50, Sharp Claw: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Large Claw
+        minimum: 7
+        ingredients: { Sharp Claw: 50, Large Claw: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Vicious Claw
+        minimum: 5
+        ingredients: { Large Claw: 50, Vicious Claw: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  dust:
+    category: fine
+    items:
+      Pile of Glittering Dust: { id: 24272, tier: 1 }
+      Pile of Shimmering Dust: { id: 24273, tier: 2 }
+      Pile of Radiant Dust: { id: 24274, tier: 3 }
+      Pile of Luminous Dust: { id: 24275, tier: 4 }
+      Pile of Incandescent Dust: { id: 24276, tier: 5 }
+      Pile of Crystalline Dust: { id: 24277, tier: 6 }
+    recipes:
+      - output: Pile of Shimmering Dust
+        minimum: 40
+        ingredients: { Pile of Glittering Dust: 250, Pile of Shimmering Dust: 1, Mystic Crystal: 1, "Philosopher's Stone": 1 }
+      - output: Pile of Radiant Dust
+        minimum: 40
+        ingredients: { Pile of Shimmering Dust: 250, Pile of Radiant Dust: 1, Mystic Crystal: 2, "Philosopher's Stone": 2 }
+      - output: Pile of Luminous Dust
+        minimum: 40
+        ingredients: { Pile of Radiant Dust: 250, Pile of Luminous Dust: 1, Mystic Crystal: 3, "Philosopher's Stone": 3 }
+      - output: Pile of Incandescent Dust
+        minimum: 40
+        ingredients: { Pile of Luminous Dust: 250, Pile of Incandescent Dust: 1, Mystic Crystal: 4, "Philosopher's Stone": 4 }
+      - output: Pile of Crystalline Dust
+        minimum: 6
+        ingredients: { Pile of Incandescent Dust: 250, Pile of Crystalline Dust: 1, Mystic Crystal: 5, "Philosopher's Stone": 5 }
+
+  fang:
+    category: fine
+    items:
+      Tiny Fang: { id: 24352, tier: 1 }
+      Small Fang: { id: 24353, tier: 2 }
+      Fang: { id: 24354, tier: 3 }
+      Sharp Fang: { id: 24355, tier: 4 }
+      Large Fang: { id: 24356, tier: 5 }
+      Vicious Fang: { id: 24357, tier: 6 }
+    recipes:
+      - output: Small Fang
+        minimum: 7
+        ingredients: { Tiny Fang: 50, Small Fang: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Fang
+        minimum: 7
+        ingredients: { Small Fang: 50, Fang: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Sharp Fang
+        minimum: 7
+        ingredients: { Fang: 50, Sharp Fang: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Large Fang
+        minimum: 7
+        ingredients: { Sharp Fang: 50, Large Fang: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Vicious Fang
+        minimum: 5
+        ingredients: { Large Fang: 50, Vicious Fang: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  scale:
+    category: fine
+    items:
+      Tiny Scale: { id: 24284, tier: 1 }
+      Small Scale: { id: 24285, tier: 2 }
+      Scale: { id: 24286, tier: 3 }
+      Smooth Scale: { id: 24287, tier: 4 }
+      Large Scale: { id: 24288, tier: 5 }
+      Armored Scale: { id: 24289, tier: 6 }
+    recipes:
+      - output: Small Scale
+        minimum: 7
+        ingredients: { Tiny Scale: 50, Small Scale: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Scale
+        minimum: 7
+        ingredients: { Small Scale: 50, Scale: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Smooth Scale
+        minimum: 7
+        ingredients: { Scale: 50, Smooth Scale: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Large Scale
+        minimum: 6
+        ingredients: { Smooth Scale: 50, Large Scale: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Armored Scale
+        minimum: 5
+        ingredients: { Large Scale: 50, Armored Scale: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  totem:
+    category: fine
+    items:
+      Tiny Totem: { id: 24296, tier: 1 }
+      Small Totem: { id: 24297, tier: 2 }
+      Totem: { id: 24298, tier: 3 }
+      Engraved Totem: { id: 24363, tier: 4 }
+      Intricate Totem: { id: 24299, tier: 5 }
+      Elaborate Totem: { id: 24300, tier: 6 }
+    recipes:
+      - output: Small Totem
+        minimum: 7
+        ingredients: { Tiny Totem: 50, Small Totem: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Totem
+        minimum: 7
+        ingredients: { Small Totem: 50, Totem: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Engraved Totem
+        minimum: 7
+        ingredients: { Totem: 50, Engraved Totem: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Intricate Totem
+        minimum: 7
+        ingredients: { Engraved Totem: 50, Intricate Totem: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Elaborate Totem
+        minimum: 5
+        ingredients: { Intricate Totem: 50, Elaborate Totem: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  venom:
+    category: fine
+    items:
+      Tiny Venom Sac: { id: 24278, tier: 1 }
+      Small Venom Sac: { id: 24279, tier: 2 }
+      Venom Sac: { id: 24280, tier: 3 }
+      Full Venom Sac: { id: 24281, tier: 4 }
+      Potent Venom Sac: { id: 24282, tier: 5 }
+      Powerful Venom Sac: { id: 24283, tier: 6 }
+    recipes:
+      - output: Small Venom Sac
+        minimum: 7
+        ingredients: { Tiny Venom Sac: 50, Small Venom Sac: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Venom Sac
+        minimum: 7
+        ingredients: { Small Venom Sac: 50, Venom Sac: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Full Venom Sac
+        minimum: 7
+        ingredients: { Venom Sac: 50, Full Venom Sac: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Potent Venom Sac
+        minimum: 7
+        ingredients: { Full Venom Sac: 50, Potent Venom Sac: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Powerful Venom Sac
+        minimum: 5
+        ingredients: { Potent Venom Sac: 50, Powerful Venom Sac: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
+
+  blood:
+    category: fine
+    items:
+      Vial of Weak Blood: { id: 24290, tier: 1 }
+      Vial of Thin Blood: { id: 24291, tier: 2 }
+      Vial of Blood: { id: 24292, tier: 3 }
+      Vial of Thick Blood: { id: 24293, tier: 4 }
+      Vial of Potent Blood: { id: 24294, tier: 5 }
+      Vial of Powerful Blood: { id: 24295, tier: 6 }
+    recipes:
+      - output: Vial of Thin Blood
+        minimum: 7
+        ingredients: { Vial of Weak Blood: 50, Vial of Thin Blood: 1, Pile of Shimmering Dust: 5, "Philosopher's Stone": 1 }
+      - output: Vial of Blood
+        minimum: 7
+        ingredients: { Vial of Thin Blood: 50, Vial of Blood: 1, Pile of Radiant Dust: 5, "Philosopher's Stone": 2 }
+      - output: Vial of Thick Blood
+        minimum: 7
+        ingredients: { Vial of Blood: 50, Vial of Thick Blood: 1, Pile of Luminous Dust: 5, "Philosopher's Stone": 3 }
+      - output: Vial of Potent Blood
+        minimum: 6
+        ingredients: { Vial of Thick Blood: 50, Vial of Potent Blood: 1, Pile of Incandescent Dust: 5, "Philosopher's Stone": 4 }
+      - output: Vial of Powerful Blood
+        minimum: 5
+        ingredients: { Vial of Potent Blood: 50, Vial of Powerful Blood: 1, Pile of Crystalline Dust: 5, "Philosopher's Stone": 5 }
