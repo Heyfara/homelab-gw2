@@ -67,6 +67,13 @@ describe('StockPage', () => {
     }
   })
 
+  it('affiche le message d’une erreur, même quand la réponse n’est pas du JSON', async () => {
+    vi.mocked(fetch).mockImplementation(async () => new Response('<!DOCTYPE html>', { status: 504, headers: { 'Content-Type': 'text/html' } }))
+    render(<StockPage slug="alice" onOpen={() => {}} onSettings={() => {}} />)
+
+    expect((await screen.findByText(/Stock illisible/)).textContent).toBe('Stock illisible : Erreur 504')
+  })
+
   it('sans clé, renvoie vers les réglages', async () => {
     vi.mocked(fetch).mockImplementation(async () => Response.json({ ...stockOverview, hasKey: false, materials: [], bound: [] }))
     const onSettings = vi.fn()
