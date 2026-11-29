@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { errorMessage } from '../http/errors'
 import { isRefreshing, REFRESH_RETRIES, REFRESH_RETRY_MS } from '../http/refreshing'
 import type { StockMaterial, StockOverview } from '../http/types'
 import { formatInt } from '../ui/format'
@@ -55,9 +56,8 @@ export function StockPage({ slug, onOpen, onSettings }: { slug: string; onOpen: 
       }
       try {
         const response = await fetch(`/api/profiles/${slug}/stock${refresh ? '?refresh=1' : ''}`)
-        const body = await response.json()
-        if (!response.ok) throw new Error(body.detail ?? `Erreur ${response.status}`)
-        setData(body as StockOverview)
+        if (!response.ok) throw new Error(await errorMessage(response))
+        setData((await response.json()) as StockOverview)
         const again = isRefreshing(response) && attempt < REFRESH_RETRIES
         setRefreshing(again)
         if (again) timer.current = setTimeout(() => void load(false, attempt + 1), REFRESH_RETRY_MS)

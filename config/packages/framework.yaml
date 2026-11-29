@@ -11,6 +11,10 @@ framework:
             # API officielle GW2 : Gw2Api le reçoit sous le nom $gw2Client.
             gw2.client:
                 base_uri: 'https://api.guildwars2.com'
+                # Les carnets d'ordres font ~13 Mo et l'API met parfois plus de
+                # 10 s à répondre : au premier chargement (sans cache), la page
+                # attend. Reste sous fastcgi_read_timeout de nginx (60 s).
+                timeout: 30
                 headers:
                     Accept: 'application/json'
 
